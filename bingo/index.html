@@ -46,13 +46,13 @@ select{font-size:16px;padding:0 8px}
 <style>
 header{flex:none;display:flex;align-items:center;gap:8px;padding:6px 12px;color:var(--light)}
 header h1{flex:1;margin:0;font-size:24px;line-height:1;text-align:center}
-header button{background:var(--caller);color:var(--light)}
+header button,header select{background:var(--caller);color:var(--light)}header option{color:#111}
 @media(max-width:480px){header h1{font-size:0}}
 main{flex:1;display:grid;grid-template-columns:1fr 1fr}
 .half{container-type:size;overflow:hidden;position:relative}
 #caller{background:var(--caller);color:var(--light)}
 #table{background:var(--table)}
-@media (orientation:portrait){main{grid-template:1fr 1.15fr/1fr}.solo main{grid-template-rows:1fr 1.3fr}}
+@media (orientation:portrait){main{grid-template:1.18fr 1fr/1fr}.solo main{grid-template-rows:1fr 1.3fr}}
 
 .ball{--c:var(--b);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none;
   background:radial-gradient(circle at 34% 26%,color-mix(in srgb,var(--c),white 45%),var(--c) 48%,color-mix(in srgb,var(--c),black 28%));container-type:inline-size}
@@ -61,8 +61,8 @@ main{flex:1;display:grid;grid-template-columns:1fr 1fr}
 .B,.I,.N,.G,.O{--t:var(--ink)}.B{--c:var(--b)}.I{--c:var(--i);--t:#fff}.N{--c:var(--n)}.G{--c:var(--g)}.O{--c:var(--o);--t:#fff}
 
 #in{height:100%;padding:clamp(8px,2.5cqh,24px) 16px;display:grid;gap:clamp(8px,2cqh,18px);justify-items:center;grid-template:minmax(0,1fr) auto auto auto/minmax(0,1fr);grid-template-areas:"ball" "last" "draw" "opts"}
-#well{grid-area:ball;align-self:center;width:min(78cqw,calc(100cqh - 270px));aspect-ratio:1;border-radius:50%;background:var(--table);color:var(--ink);display:grid;place-items:center;padding:5%;position:relative}
-#well .ball{width:100%}
+#well{grid-area:ball;align-self:center;width:min(78cqw,calc(100cqh - 270px));aspect-ratio:1;border-radius:50%;background:var(--table);color:var(--ink);display:grid;place-items:center;position:relative}
+#well .ball{width:88%}
 #well.pop .ball{animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes pop{from{transform:translateY(-60%) rotate(-140deg) scale(.4)}}
 #empty{text-align:center;padding:12%;font-size:clamp(15px,5cqw,24px);line-height:1.15}
@@ -76,23 +76,31 @@ main{flex:1;display:grid;grid-template-columns:1fr 1fr}
 #opts label{display:flex;align-items:center;border-radius:12px;padding-left:12px;font-weight:800;font-size:15px;white-space:nowrap}
 #opts select{background:transparent;color:inherit}#opts option{color:#111}
 [aria-pressed=true]::before{content:"✓ "}
-@container (max-height:470px){
+.full#in{grid-template:minmax(0,1fr) auto clamp(150px,29cqh,220px) auto auto/minmax(0,1fr);grid-template-areas:"ball" "last" "pool" "draw" "opts"}
+.full #well{width:min(70cqw,calc(71cqh - 262px))}
+@container (max-height:470px) or (min-aspect-ratio:5/4){
   #in{grid-template:minmax(0,1fr) minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:"ball last" "ball draw" "opts opts"}
   #well{width:min(43cqw,calc(100cqh - 84px))}
   #last{align-self:end;height:auto;gap:5px}#last .ball{width:min(44px,11cqw)}
   #draw{align-self:start;min-height:56px;font-size:24px}
+  .full#in{gap:7px 14px;padding-block:8px;grid-template:minmax(0,1fr) auto minmax(100px,46cqh) auto/auto minmax(0,1fr);grid-template-areas:"ball last" "ball draw" "pool pool" "opts opts"}
+  .full #well{width:calc(54cqh - 74px);max-width:44cqw}
+  .full #draw{min-height:48px}.full #last{align-self:center}.full #last .ball{width:min(40px,10.5cqw,calc(54cqh - 136px))}
 }
+@container (max-height:300px){.full #last{display:none}.full #draw{grid-area:1/2/3/3;align-self:center}}
+#opts button{white-space:nowrap;padding:0 11px}
 </style>
 <header>
   <button id="home">Home</button>
   <h1 class="disp">BingoMobile</h1>
-  <button id="voice" aria-pressed="true">Voice</button>
+  <select id="voice" aria-label="Caller voice"><option value="jessica">Jessica</option><option value="andrew">Andrew</option><option value="off">No voice</option></select>
   <button id="fresh">New game</button>
 </header>
 <main>
 <section class="half" id="caller" aria-label="Number caller"><div id="in">
   <div id="well" aria-live="polite"></div>
   <div id="last" aria-label="Previous numbers"></div>
+  <div id="pool" aria-label="All 75 numbers, called ones filled in"></div>
   <button id="draw" class="disp">Draw</button>
   <div id="opts">
     <label>Auto draw <select id="auto"><option value="0">Off</option><option value="12">Slow</option><option value="7">Medium</option><option value="4">Fast</option></select></label>
@@ -120,16 +128,17 @@ main{flex:1;display:grid;grid-template-columns:1fr 1fr}
   .side #msg{height:auto;white-space:normal;align-self:center;font-size:17px;line-height:1.2}
 }
 #board{flex:1;width:100%;max-width:720px;display:grid;gap:3px;background:var(--paper);border-radius:16px;padding:8px;grid-auto-flow:column;grid-template-rows:repeat(16,minmax(0,1fr));grid-auto-columns:minmax(0,1fr);box-shadow:0 6px 0 color-mix(in srgb,var(--table),black 25%)}
-#board>*{display:grid;place-items:center;border-radius:7px;font-size:clamp(13px,2.7cqh,24px);line-height:1;color:color-mix(in srgb,var(--ink),white 35%);background:color-mix(in srgb,var(--table),white 85%)}
-#board h2{margin:0;color:color-mix(in srgb,var(--c),black 25%);background:none;font-size:clamp(17px,3.6cqh,30px)}
-#board .hit{background:var(--c);color:var(--t)}
-#board .now{outline:3px solid var(--ink);outline-offset:-1px}
+#board>*,#pool>*{display:grid;place-items:center;border-radius:7px;font-size:clamp(13px,2.7cqh,24px);line-height:1;color:var(--ink);background:color-mix(in srgb,var(--table),white 85%)}
+#pool{grid-area:pool;width:100%;max-width:640px;display:grid;gap:2px;background:var(--paper);border-radius:12px;padding:5px;grid-template-columns:repeat(16,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+#pool>*{font-size:clamp(13px,3cqw,18px)}
+#board h2,#pool h2{margin:0;color:color-mix(in srgb,var(--c),black 25%);background:none;font-size:clamp(17px,3.6cqh,30px)}#pool h2{font-size:clamp(15px,3.6cqw,22px)}
+#board .hit,#pool .hit{background:var(--c);color:var(--t)}
+#board .now,#pool .now{outline:3px solid var(--ink);outline-offset:-1px}
 @container (min-aspect-ratio:1/1){#board{grid-auto-flow:row;grid-template-rows:none;grid-auto-rows:minmax(0,1fr);grid-template-columns:repeat(16,minmax(0,1fr))}#board>*{font-size:clamp(13px,3cqw,22px)}}
 </style>
 <section class="half" id="table" aria-label="Bingo card"><div id="tb">
   <div id="bar">
     <select id="pat" aria-label="How to win"><option value="line">Any line</option><option value="corners">4 corners</option><option value="x">Big X</option><option value="all">Full card</option></select>
-    <button id="peek" aria-pressed="false">Called</button>
     <button id="deal">New card</button>
   </div>
   <div id="card"></div>
@@ -191,36 +200,43 @@ const makeCard=()=>{const cols=range(0,5).map(c=>shuffle(range(c*15+1,15)).slice
 const LINES=[...range(0,5).map(r=>range(r*5,5)),...range(0,5).map(c=>range(0,5).map(r=>r*5+c)),[0,6,12,18,24],[4,8,12,16,20]];
 const PATS={line:LINES,corners:[[0,4,20,24]],x:[[0,6,12,18,24,4,8,16,20]],all:[range(0,25)]};
 const newGame=()=>({bag:shuffle(range(1,75)),n:0,card:makeCard(),marks:[12],won:false});
-let S={mode:'play',voice:true,pat:'line',help:false,auto:0,...newGame()},atHome=true,peek=false,timer,note,lock;
+let S={mode:'play',voice:'jessica',pat:'line',help:false,auto:0,...newGame()},atHome=true,timer,note,lock;
 
 const called=()=>S.bag.slice(0,S.n);
 const ball=n=>`<div class="ball ${let_(n)} disp"><span><i>${let_(n)}</i><b>${n}</b></span></div>`;
 const winning=()=>PATS[S.pat].find(p=>p.every(i=>S.marks.includes(i)));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const say=t=>{if(!S.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;speechSynthesis.speak(u)}catch{}};
+// recorded callers: voice/<name>/<number>.mp3, kept in memory once fetched. One shared player, so iPhones let auto draw speak after the first tap.
+const player=new Audio(),clips={};
+const robot=k=>{try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(k=='bingo'?'Bingo!':`${let_(k)}, ${k}`))}catch{}};
+const load=async(v,k)=>{const f=`voice/${v}/${k}.mp3`;if(clips[f])return;try{const q=await fetch(f);if(q.ok)clips[f]=URL.createObjectURL(await q.blob())}catch{}};
+let loaded='';
+const preload=async()=>{const v=S.voice;if(v=='off'||loaded==v)return;loaded=v;for(const k of [...S.bag.slice(S.n),'bingo',...called()]){if(S.voice!=v)return;await load(v,k)}};
+const say=k=>{if(S.voice=='off')return;const f=`voice/${S.voice}/${k}.mp3`;player.src=clips[f]||f;player.play().catch(e=>{if(e.name!='AbortError')robot(k)})};
 const awake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch{}};
 
 function status(){
   if(note)return note;
-  if(S.mode=='call'||peek)return `${S.n} called, ${75-S.n} left`;
+  if(S.mode=='call')return `${S.n} called, ${75-S.n} left`;
   if(S.won)return 'Bingo!';
   const away=Math.min(...PATS[S.pat].map(p=>p.filter(i=>!S.marks.includes(i)).length));
   return `${away} to go`;
 }
 function draw(){
-  const c=called(),cur=c[S.n-1],solo=S.mode=='call',showBoard=solo||peek,win=S.won?winning()||[]:[];
+  const c=called(),cur=c[S.n-1],solo=S.mode=='call',showBoard=solo,win=S.won?winning()||[]:[];
   document.body.classList.toggle('solo',solo);
   $('well').innerHTML=cur?ball(cur):`<div id="empty" class="disp">Tap Draw for the first number</div>`;
   $('last').innerHTML=c.slice(-5,-1).reverse().map(ball).join('');
   $('draw').disabled=S.n>=75;$('draw').textContent=S.n>=75?'All drawn':'Draw';
   $('auto').value=S.auto;$('pat').value=S.pat;
-  $('voice').setAttribute('aria-pressed',S.voice);$('mark').setAttribute('aria-pressed',S.help);
+  $('voice').value=S.voice;$('mark').setAttribute('aria-pressed',S.help);
   $('mark').hidden=solo;$('undo').hidden=!solo;$('undo').disabled=!S.n;
-  $('bar').hidden=solo;$('peek').setAttribute('aria-pressed',peek);$('deal').hidden=S.n>0;
+  $('bar').hidden=solo;$('deal').hidden=S.n>0;
   $('tb').classList.toggle('side',!showBoard);$('card').hidden=showBoard;$('board').hidden=!showBoard;
   $('table').setAttribute('aria-label',showBoard?'Called numbers':'Bingo card');
-  if(showBoard)$('board').innerHTML=[...L].map((l,k)=>`<h2 class="disp ${l}">${l}</h2>`+range(k*15+1,15).map(n=>`<span class="disp ${l} ${c.includes(n)?'hit':''} ${n==cur?'now':''}">${n}</span>`).join('')).join('');
-  else{
+  $('pool').hidden=solo;$('in').classList.toggle('full',!solo);
+  $(solo?'board':'pool').innerHTML=[...L].map((l,k)=>`<h2 class="disp ${l}">${l}</h2>`+range(k*15+1,15).map(n=>`<span class="disp ${l} ${c.includes(n)?'hit':''} ${n==cur?'now':''}">${n}</span>`).join('')).join('');
+  if(!showBoard){
     if($('card').dataset.k!=S.card.join()){
       $('card').dataset.k=S.card.join();
       $('card').innerHTML=[...L].map(l=>`<h2 class="disp ${l}">${l}</h2>`).join('')+S.card.map((n,i)=>`<button class="disp ${n?'':'free'}" data-i="${i}">${n||'Free'}</button>`).join('');
@@ -235,10 +251,10 @@ function flash(t){note=t;$('msg').textContent=t;clearTimeout(flash.t);flash.t=se
 function schedule(){clearTimeout(timer);if(S.auto&&S.n&&S.n<75&&!atHome&&$('won').hidden&&!$('ask').open&&!document.hidden)timer=setTimeout(next,S.auto*1000)}
 function check(){
   if(S.won||S.mode=='call'||!winning())return false;
-  S.won=true;S.auto=0;peek=false;update();
+  S.won=true;S.auto=0;update();
   $('wonText').textContent=`You got it in ${S.n} numbers.`;
   $('rain').innerHTML=range(0,16).map(i=>`<div class="ball ${L[i%5]}" style="left:${i*6.3}%;width:${34+i*7%30}px;animation-delay:-${i*7%10*.3}s"></div>`).join('');
-  setTimeout(()=>{$('won').hidden=false;$('again').focus();setTimeout(()=>say('Bingo!'),900)},500);
+  setTimeout(()=>{$('won').hidden=false;$('again').focus();setTimeout(()=>say('bingo'),900)},500);
   return true;
 }
 function next(){
@@ -246,20 +262,19 @@ function next(){
   const n=S.bag[S.n++];
   if(S.help&&S.mode=='play'){const i=S.card.indexOf(n);if(i>=0)S.marks.push(i)}
   update();$('well').classList.remove('pop');void $('well').offsetWidth;$('well').classList.add('pop');
-  say(`${let_(n)}, ${n}`);awake();check();schedule();
+  say(n);awake();check();schedule();
 }
-function begin(mode){Object.assign(S,newGame(),{mode});clearTimeout(timer);atHome=false;peek=false;note='';$('won').hidden=true;update()}
+function begin(mode){Object.assign(S,newGame(),{mode});clearTimeout(timer);atHome=false;note='';$('won').hidden=true;update();preload()}
 
 $('goPlay').onclick=()=>begin('play');$('goCall').onclick=()=>begin('call');
-$('resume').onclick=()=>{atHome=false;draw();schedule()};
+$('resume').onclick=()=>{atHome=false;draw();preload();schedule()};
 $('home').onclick=()=>{atHome=true;draw();schedule()};
 $('draw').onclick=()=>next();
 $('undo').onclick=()=>{S.n--;const r=shuffle(S.bag.slice(S.n));S.bag=[...called(),...r];update();schedule()};
 $('auto').onchange=e=>{S.auto=+e.target.value;update();if(S.auto&&!S.n)next();else schedule()};
-$('voice').onclick=()=>{S.voice=!S.voice;if(!S.voice)try{speechSynthesis.cancel()}catch{}update()};
+$('voice').onchange=e=>{S.voice=e.target.value;player.pause();update();loaded='';preload();say(S.n?called()[S.n-1]:'bingo')};
 $('mark').onclick=()=>{S.help=!S.help;if(S.help){const c=called();S.card.forEach((n,i)=>{if(c.includes(n)&&!S.marks.includes(i))S.marks.push(i)})}update();check();schedule()};
 $('pat').onchange=e=>{S.pat=e.target.value;S.won=false;update();check();schedule()};
-$('peek').onclick=()=>{peek=!peek;note='';draw()};
 $('deal').onclick=()=>{S.card=makeCard();S.marks=[12];update()};
 $('card').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,n=S.card[i];if(!n||S.won)return;
@@ -284,7 +299,7 @@ $('pattern').innerHTML=`<g transform="rotate(45 600 600)">${q}${e}</g>`}
 
 const start=d=>{
   let o=d&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
-  if(o&&Array.isArray(o.bag)&&o.bag.length==75&&Array.isArray(o.card)){S={...S,...o};S.auto=0}
+  if(o&&Array.isArray(o.bag)&&o.bag.length==75&&Array.isArray(o.card)){S={...S,...o};S.auto=0;if(!['jessica','andrew','off'].includes(S.voice))S.voice=S.voice===false?'off':'jessica'}
   if(d&&d.S)atHome=!!d.atHome;
   draw();
 };
