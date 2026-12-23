@@ -37,7 +37,7 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .name{display:flex;align-items:center;gap:clamp(10px,1.6vw,22px)}
 .name img{width:clamp(44px,7vw,104px);height:auto;border-radius:23%;display:block;flex:none}
 h1{margin:0;font-size:clamp(28px,min(5.9vw,11vh),96px);font-weight:600;letter-spacing:-.05em;line-height:.98}
-.about{margin:clamp(2px,1vh,12px) 0 auto;font-size:clamp(16px,1.95vw,27px);line-height:1.3;letter-spacing:-.015em;text-wrap:balance}
+.about{margin:clamp(2px,1vh,12px) 0 auto;font-size:clamp(16px,1.95vw,27px);line-height:1.3;letter-spacing:-.015em;text-wrap:balance}.about span{white-space:nowrap}
 .now{display:flex;align-items:center;gap:clamp(12px,2vw,28px);flex-wrap:wrap}
 .now h2{margin:0;font-size:clamp(20px,2.5vw,34px);font-weight:600;letter-spacing:-.035em;line-height:1.1}
 .now p{margin:3px 0 0;font-size:clamp(14px,1.5vw,19px)}
@@ -64,7 +64,7 @@ h1{margin:0;font-size:clamp(28px,min(5.9vw,11vh),96px);font-weight:600;letter-sp
 <main class="stage" id="stage">
  <div class="say">
   <div class="name"><img src="img/icon.webp" alt="" width="288" height="288"><h1>This AI Journey</h1></div>
-  <p class="about">Powered by AI. Inspired by imagination. Built for everyone.</p>
+  <p class="about"><span>Powered by AI.</span> <span>Inspired by imagination.</span> <span>Built for everyone.</span></p>
   <div class="now"><div aria-live="polite"><h2 id="nm">Zaba Trivia</h2><p id="ds">Trivia for 1 to 6 players</p></div><a id="go" href="https://zabatrivia.com/">Open</a></div>
  </div>
  <div class="pad" id="pad" aria-hidden="true"></div>
