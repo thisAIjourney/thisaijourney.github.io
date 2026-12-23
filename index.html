@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>This AI Journey apps</title>
-<meta name="claude:search" content="A one-screen landing page, or link hub, for three web apps: Zaba Trivia, DoodlePop and GlowReel. A clean modern product page: a list of apps with Open buttons beside a tablet that shows a real screen of the chosen app. Similar to a link-in-bio page or app launcher.">
-<meta name="description" content="Zaba Trivia, DoodlePop and GlowReel: apps that open right in your browser.">
+<meta name="claude:search" content="A one-screen landing page, or link hub, for six web apps: Zaba Trivia, RecallRush, Smudge, DoodlePop, GlowReel and StoryFox. A clean modern product page: a list of apps with Open buttons beside a tablet that shows a real screen of the chosen app. Similar to a link-in-bio page or app launcher.">
+<meta name="description" content="Games, drawing and video tools that open right in your browser.">
 <link rel="icon" type="image/png" sizes="48x48" href="img/icon-48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="img/icon-180.png">
 <meta name="apple-mobile-web-app-title" content="AI Journey">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thisaijourney.github.io/">
 <meta property="og:title" content="This AI Journey">
-<meta property="og:description" content="Zaba Trivia, DoodlePop and GlowReel: apps that open right in your browser.">
+<meta property="og:description" content="Games, drawing and video tools that open right in your browser.">
 <meta property="og:image" content="https://thisaijourney.github.io/img/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -32,16 +32,17 @@ button{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-.side{display:grid;grid-template-rows:1fr auto;gap:20px;padding:clamp(20px,4vh,44px) clamp(16px,2.6vw,44px);min-height:0}
+.side{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:20px;padding:clamp(20px,4vh,44px) clamp(16px,2.6vw,44px);min-height:0}
 .top{align-self:center}
 .name{display:grid;gap:clamp(14px,2.6vh,28px)}
 .name img{width:clamp(76px,8.4vw,136px);height:auto;border-radius:23%;display:block}
 .brand{margin:.7em 0 0;color:var(--soft);font-size:clamp(17px,1.7vw,23px);letter-spacing:-.01em}
 h1{margin:0;font-size:clamp(44px,7vw,112px);font-weight:600;letter-spacing:-.055em;line-height:.95;text-wrap:balance}
-ul{list-style:none;margin:0 -12px;padding:0;display:grid;gap:4px}
+ul{list-style:none;margin:0 -12px;padding:0;display:grid;gap:2px}
+.now{display:none}
 li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding-right:12px;border-radius:18px;transition:background .2s}
 li.on{background:var(--pick)}
-.pick{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:none;border:0;padding:12px;border-radius:18px;cursor:pointer}
+.pick{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:none;border:0;padding:clamp(5px,.95vh,12px) 12px;border-radius:18px;cursor:pointer}
 .pick img{width:52px;height:52px;border-radius:12px;display:block}
 .pick b{display:block;font-weight:600;font-size:18px;letter-spacing:-.02em}
 .pick span span{display:block;color:var(--soft);font-size:15px;line-height:1.3}
@@ -51,10 +52,14 @@ li.on{background:var(--pick)}
  <div class="top"><div class="name"><img src="img/icon.webp" alt="" width="288" height="288"><h1>This AI Journey</h1></div>
  <p class="brand">Apps that open right in your browser</p></div>
  <ul id="apps">
-  <li class="on" data-app="zaba" data-c="#0c7c80"><button class="pick" aria-pressed="true"><img src="img/zaba-icon.webp" alt=""><span><b>Zaba Trivia</b><span>Family trivia, 1 to 6 players</span></span></button><a class="open" href="https://zabatrivia.com/" aria-label="Open Zaba Trivia">Open</a></li>
+  <li class="on" data-app="zaba" data-c="#0c7c80"><button class="pick" aria-pressed="true"><img src="img/zaba-icon.webp" alt=""><span><b>Zaba Trivia</b><span>Trivia for 1 to 6 players</span></span></button><a class="open" href="https://zabatrivia.com/" aria-label="Open Zaba Trivia">Open</a></li>
+  <li data-app="recallrush" data-c="#3f6f1d"><button class="pick" aria-pressed="false"><img src="img/recallrush-icon.webp" alt=""><span><b>RecallRush</b><span>Study a photo, then recall it</span></span></button><a class="open" href="https://thisaijourney.github.io/recallrush/" aria-label="Open RecallRush">Open</a></li>
+  <li data-app="smudge" data-c="#d9a92e"><button class="pick" aria-pressed="false"><img src="img/smudge-icon.webp" alt=""><span><b>Smudge</b><span>Chomp the line, outrun the gator</span></span></button><a class="open" href="https://thisaijourney.github.io/smudge/" aria-label="Open Smudge">Open</a></li>
   <li data-app="doodlepop" data-c="#6a55c4"><button class="pick" aria-pressed="false"><img src="img/doodlepop-icon.webp" alt=""><span><b>DoodlePop</b><span>Drawing and sounds for kids</span></span></button><a class="open" href="https://thisaijourney.github.io/doodlepop/" aria-label="Open DoodlePop">Open</a></li>
   <li data-app="glowreel" data-c="#343a4d"><button class="pick" aria-pressed="false"><img src="img/glowreel-icon.webp" alt=""><span><b>GlowReel</b><span>Neon drawing to video, for iPad</span></span></button><a class="open" href="https://glowreel.app/" aria-label="Open GlowReel">Open</a></li>
+  <li data-app="storyfox" data-c="#c8682a"><button class="pick" aria-pressed="false"><img src="img/storyfox-icon.webp" alt=""><span><b>StoryFox</b><span>Storyboards into AI video prompts</span></span></button><a class="open" href="https://thisaijourney.github.io/storyfox/" aria-label="Open StoryFox">Open</a></li>
  </ul>
+ <div class="now"><p id="desc">Trivia for 1 to 6 players</p><a class="open" id="go" href="https://zabatrivia.com/">Open Zaba Trivia</a></div>
 </section>
 
 <style>
@@ -71,15 +76,30 @@ li.on{background:var(--pick)}
  .brand{margin-top:.4em;font-size:clamp(16px,3vw,26px)}
 }
 @media(orientation:portrait) and (min-width:700px){.pick{grid-template-columns:76px minmax(0,1fr);gap:20px;padding:16px}.pick img{width:76px;height:76px;border-radius:18px}.pick b{font-size:24px}.pick span span{font-size:18px}.open{min-height:52px;padding:0 26px;font-size:18px}}
-@media(max-height:700px) and (orientation:portrait){.pick{padding-block:7px}.pick img{width:46px;height:46px}}
-@media(max-height:460px) and (orientation:landscape){.side{gap:6px;padding-block:12px}.brand{font-size:14px;margin-top:.3em}.name{display:flex;align-items:center;gap:10px}.name img{width:42px}h1{font-size:31px;white-space:nowrap}.pick{padding-block:5px;grid-template-columns:40px minmax(0,1fr);gap:10px}.pick img{width:40px;height:40px;border-radius:9px}.pick b{font-size:16px}.pick span span{font-size:13px}ul{gap:2px}}
-@media(max-width:900px) and (orientation:landscape){.open{padding:0 13px}}
+@media(orientation:landscape) and (min-height:601px){h1{font-size:clamp(40px,min(7vw,9.4vh),112px)}.name{gap:clamp(8px,1.8vh,24px)}.name img{width:clamp(52px,min(8.4vw,10vh),136px)}.brand{margin-top:.45em}.side{gap:12px;padding-block:clamp(14px,3vh,40px)}}
+@media(orientation:landscape) and (min-height:601px) and (max-height:760px){.pick{padding-block:3px}.pick img{width:44px;height:44px}}
+@media(orientation:portrait) and (min-width:700px){body{grid-template-rows:minmax(0,1fr) auto}.stage{height:auto}.side{grid-template-rows:auto auto;gap:18px;padding-block:24px}.pick{grid-template-columns:60px minmax(0,1fr);padding-block:clamp(4px,.7vh,12px)}.pick img{width:60px;height:60px;border-radius:14px}.pick b{font-size:21px}.pick span span{font-size:17px}.open{min-height:48px}.name img{width:11vw}h1{font-size:9.4vw}}
+@media(orientation:portrait) and (max-width:699px),(max-height:600px){
+ ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 -6px}
+ li{display:block;padding:0}li .open{display:none}
+ .pick{width:100%;grid-template-columns:minmax(0,1fr);justify-items:center;gap:6px;padding:8px 2px;text-align:center}
+ .pick img{width:clamp(44px,7.6vh,60px);height:auto;aspect-ratio:1;border-radius:23%}
+ .pick b{font-size:14px;letter-spacing:-.01em;white-space:nowrap}.pick span span{display:none}
+ .now{display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .now p{margin:0;color:var(--soft);font-size:15px;line-height:1.25}.now .open{flex:none;font-size:16px}
+ .side{grid-template-rows:minmax(0,1fr) auto auto}
+}
+@media(orientation:portrait) and (max-width:699px){.stage{height:auto}body{grid-template-rows:minmax(0,1fr) auto}.side{grid-template-rows:auto auto auto;gap:12px;padding-block:16px}.brand{margin-top:.25em}}
+@media(max-height:600px) and (orientation:landscape){.side{gap:6px;padding-block:12px}.brand{font-size:14px;margin-top:.3em}.name{display:flex;align-items:center;gap:10px}.name img{width:clamp(34px,11vh,60px)}h1{font-size:clamp(28px,4vw,46px);white-space:nowrap}.pick{padding-block:5px}.pick img{width:clamp(40px,11.5vh,60px)}}
 </style>
 <main class="stage" id="stage">
  <a class="pad" id="pad" href="https://zabatrivia.com/" aria-label="Open Zaba Trivia">
   <img class="on" data-app="zaba" src="img/zaba.webp" alt="Zaba Trivia showing a question with four answers and a scoreboard">
+  <img data-app="recallrush" src="img/recallrush.webp" alt="RecallRush showing a city street photo and a countdown">
+  <img data-app="smudge" src="img/smudge.webp" alt="Smudge the hippo at the start of a looping line">
   <img data-app="doodlepop" src="img/doodlepop.webp" alt="DoodlePop with a drawing of a house and sun">
   <img data-app="glowreel" src="img/glowreel.webp" alt="GlowReel with a glowing neon flower">
+  <img data-app="storyfox" src="img/storyfox.webp" alt="StoryFox with five scenes laid out as lanes">
  </a>
 </main>
 <script>
@@ -90,6 +110,7 @@ li.on{background:var(--pick)}
   for(const r of rows){const on=r===li;r.classList.toggle('on',on);r.firstElementChild.setAttribute('aria-pressed',on)}
   for(const i of pad.children)i.classList.toggle('on',i.dataset.app===li.dataset.app);
   const a=li.querySelector('.open');pad.href=a.href;pad.setAttribute('aria-label',a.getAttribute('aria-label'));stage.style.background=li.dataset.c;
+  const go=document.getElementById('go');go.href=a.href;go.textContent='Open '+li.querySelector('b').textContent;document.getElementById('desc').textContent=li.querySelector('span span').textContent;
  };
  for(const li of rows){li.firstElementChild.addEventListener('click',()=>show(li));li.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show(li)})}
 }
