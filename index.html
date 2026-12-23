@@ -62,17 +62,22 @@ h1{margin:0;font-size:clamp(28px,min(5.9vw,11vh),96px);font-weight:600;letter-sp
 @media(max-height:480px) and (orientation:landscape){.name img{width:40px}h1{font-size:30px}.stage{padding-block:10px}#go{min-height:44px;padding:0 20px}.now h2{font-size:19px}.now p{font-size:14px;margin:0}.about{font-size:15px;margin-top:0}}
 /* subtitle + TikTok */
 .intro{margin-bottom:auto}.intro .about{margin-bottom:0}
-.tt{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:clamp(6px,1.4vh,14px);padding:0 18px 0 14px;border-radius:99px;background:#0000004d;color:#fff;font-weight:600;font-size:clamp(15px,1.4vw,18px);white-space:nowrap}
-@media(orientation:portrait){.intro{grid-column:1/-1;margin:0;display:flex;align-items:center;justify-content:space-between;gap:12px}.tt{margin:0;flex:none}}
-@media(max-width:699px) and (orientation:portrait){.tt .w{display:none}.tt{padding:0 15px 0 11px;gap:6px;font-size:15px}}
-@media(max-height:480px) and (orientation:landscape){.intro{display:flex;align-items:center;gap:10px}.intro .about{font-size:13px;line-height:1.25}.tt .w{display:none}.tt{margin:0;padding:0 14px 0 10px;font-size:14px;min-height:36px}}
+.tt{display:inline-flex;align-items:center;gap:10px;min-height:46px;margin-top:clamp(8px,1.6vh,16px);margin-left:4px;padding:0 20px 0 15px;border-radius:15px;background:#0b0b0f;color:#fff;font-weight:700;letter-spacing:-.015em;font-size:clamp(16px,1.5vw,20px);white-space:nowrap;box-shadow:-4px -3px 0 #2ff3ee,4px 4px 0 #ff2f63;transform:rotate(-1.5deg);transition:transform .15s,box-shadow .15s;animation:jig 6s 1.5s infinite}
+.tt:hover{transform:rotate(1deg) scale(1.04)}.tt:active{transform:scale(.96);box-shadow:-1px -1px 0 #2ff3ee,1px 1px 0 #ff2f63;animation:none}
+@keyframes jig{0%,88%,100%{transform:rotate(-1.5deg)}90%{transform:rotate(3deg) scale(1.05)}92%{transform:rotate(-4deg) scale(1.05)}94%{transform:rotate(3deg) scale(1.05)}96%{transform:rotate(-2.5deg)}}
+.bars{display:flex;align-items:flex-end;gap:3px;height:20px}.bars i{width:4px;height:100%;border-radius:3px;background:#2ff3ee;transform-origin:bottom;transform:scaleY(.5);animation:hop .7s ease-in-out infinite alternate}
+.bars i:nth-child(2){background:#fff;transform:scaleY(.95);animation-delay:-.45s;animation-duration:.55s}.bars i:nth-child(3){background:#ff2f63;transform:scaleY(.65);animation-delay:-.2s;animation-duration:.8s}.bars i:nth-child(4){background:#ffd23f;transform:scaleY(.85);animation-delay:-.6s;animation-duration:.6s}
+@keyframes hop{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+@media(orientation:portrait){.intro{grid-column:1/-1;margin:0;display:flex;align-items:center;justify-content:space-between;gap:12px}.tt{margin:0 5px 0 0;flex:none}}
+@media(max-width:699px) and (orientation:portrait){.tt .w{display:none}.tt{padding:0 14px 0 12px;gap:8px;font-size:17px}}
+@media(max-height:480px) and (orientation:landscape){.intro{display:flex;align-items:center;gap:10px}.intro .about{font-size:13px;line-height:1.25}.tt .w{display:none}.tt{margin:0 0 0 5px;padding:0 13px 0 10px;gap:7px;font-size:15px;min-height:36px;border-radius:12px;box-shadow:-3px -2px 0 #2ff3ee,3px 3px 0 #ff2f63}.bars{height:16px}}
 </style>
 <main class="stage" id="stage">
  <div class="say">
   <div class="name"><img src="img/icon.webp" alt="" width="288" height="288"><h1>This AI Journey</h1></div>
   <div class="intro">
     <p class="about"><span>Powered by AI.</span> <span>Inspired by imagination.</span> <span>Built for everyone.</span></p>
-   <a class="tt" href="https://www.tiktok.com/@thisaijourney" target="_blank" rel="noopener" aria-label="Follow @thisaijourney on TikTok"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M5 3.200v13.600L16.500 10z"/></svg><span><span class="w">Follow @thisaijourney on </span>TikTok</span></a>
+   <a class="tt" href="https://www.tiktok.com/@thisaijourney" target="_blank" rel="noopener" aria-label="Follow @thisaijourney on TikTok"><i class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></i><span><span class="w">Follow @thisaijourney on </span>TikTok</span></a>
   </div>
   <div class="now"><div aria-live="polite"><h2 id="nm">Zaba Trivia</h2><p id="ds">Trivia for 1 to 6 players</p></div><a id="go" href="https://zabatrivia.com/">Open</a></div>
  </div>
