@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>This AI Journey apps</title>
+<meta name="claude:search" content="A one-screen landing page, or link hub, for three web apps: Zaba Trivia, DoodlePop and GlowReel. A clean modern product page: a list of apps with Open buttons beside a tablet that shows a real screen of the chosen app. Similar to a link-in-bio page or app launcher.">
+<meta name="description" content="Zaba Trivia, DoodlePop and GlowReel: apps that open right in your browser.">
+<link rel="icon" type="image/png" sizes="48x48" href="img/icon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="img/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="AI Journey">
+<link rel="canonical" href="https://thisaijourney.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thisaijourney.github.io/">
+<meta property="og:title" content="This AI Journey">
+<meta property="og:description" content="Zaba Trivia, DoodlePop and GlowReel: apps that open right in your browser.">
+<meta property="og:image" content="https://thisaijourney.github.io/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101113);--ink:light-dark(#111214,#f4f4f5);--soft:light-dark(#5c5f66,#a5a8b0);--pick:light-dark(#f1f1f2,#1e2024)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 Geist,Inter,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #2f7bff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.side{display:grid;grid-template-rows:1fr auto;gap:20px;padding:clamp(20px,4vh,44px) clamp(16px,2.6vw,44px);min-height:0}
+.top{align-self:center}
+.name{display:grid;gap:clamp(14px,2.6vh,28px)}
+.name img{width:clamp(76px,8.4vw,136px);height:auto;border-radius:23%;display:block}
+.brand{margin:.7em 0 0;color:var(--soft);font-size:clamp(17px,1.7vw,23px);letter-spacing:-.01em}
+h1{margin:0;font-size:clamp(44px,7vw,112px);font-weight:600;letter-spacing:-.055em;line-height:.95;text-wrap:balance}
+ul{list-style:none;margin:0 -12px;padding:0;display:grid;gap:4px}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding-right:12px;border-radius:18px;transition:background .2s}
+li.on{background:var(--pick)}
+.pick{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:none;border:0;padding:12px;border-radius:18px;cursor:pointer}
+.pick img{width:52px;height:52px;border-radius:12px;display:block}
+.pick b{display:block;font-weight:600;font-size:18px;letter-spacing:-.02em}
+.pick span span{display:block;color:var(--soft);font-size:15px;line-height:1.3}
+.open{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:500;text-decoration:none}
+</style>
+<section class="side">
+ <div class="top"><div class="name"><img src="img/icon.webp" alt="" width="288" height="288"><h1>This AI Journey</h1></div>
+ <p class="brand">Apps that open right in your browser</p></div>
+ <ul id="apps">
+  <li class="on" data-app="zaba" data-c="#0c7c80"><button class="pick" aria-pressed="true"><img src="img/zaba-icon.webp" alt=""><span><b>Zaba Trivia</b><span>Family trivia, 1 to 6 players</span></span></button><a class="open" href="https://zabatrivia.com/" aria-label="Open Zaba Trivia">Open</a></li>
+  <li data-app="doodlepop" data-c="#6a55c4"><button class="pick" aria-pressed="false"><img src="img/doodlepop-icon.webp" alt=""><span><b>DoodlePop</b><span>Drawing and sounds for kids</span></span></button><a class="open" href="https://thisaijourney.github.io/doodlepop/" aria-label="Open DoodlePop">Open</a></li>
+  <li data-app="glowreel" data-c="#343a4d"><button class="pick" aria-pressed="false"><img src="img/glowreel-icon.webp" alt=""><span><b>GlowReel</b><span>Neon drawing to video, for iPad</span></span></button><a class="open" href="https://glowreel.app/" aria-label="Open GlowReel">Open</a></li>
+ </ul>
+</section>
+
+<style>
+.stage{background:#0c7c80;transition:background .35s;display:grid;place-items:center;padding:clamp(16px,3.4vw,56px);min-height:0;overflow:hidden;container-type:size}
+.pad{display:block;position:relative;width:min(100cqw,calc(100cqh*1.4));aspect-ratio:1212/852;background:#08090a;border-radius:clamp(12px,3.2cqw,30px);padding:1.35cqw;box-shadow:0 0 0 1.5px #ffffff38,0 28px 60px -18px #000a}
+.pad img{position:absolute;inset:1.35cqw;width:calc(100% - 2.7cqw);height:calc(100% - 2.7cqw);object-fit:cover;border-radius:clamp(6px,2cqw,18px);opacity:0;transition:opacity .35s}
+.pad img.on{opacity:1}
+@media(orientation:portrait){
+ body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ .stage{order:-1;height:min(43vh,74vw);padding:clamp(16px,4vw,48px)}
+ .side{gap:clamp(8px,2vh,24px);padding-block:clamp(14px,2.4vh,40px)}
+ .name{display:flex;align-items:center;gap:3vw}.name img{width:14vw}
+ h1{font-size:10.6vw;white-space:nowrap}
+ .brand{margin-top:.4em;font-size:clamp(16px,3vw,26px)}
+}
+@media(orientation:portrait) and (min-width:700px){.pick{grid-template-columns:76px minmax(0,1fr);gap:20px;padding:16px}.pick img{width:76px;height:76px;border-radius:18px}.pick b{font-size:24px}.pick span span{font-size:18px}.open{min-height:52px;padding:0 26px;font-size:18px}}
+@media(max-height:700px) and (orientation:portrait){.pick{padding-block:7px}.pick img{width:46px;height:46px}}
+@media(max-height:460px) and (orientation:landscape){.side{gap:6px;padding-block:12px}.brand{font-size:14px;margin-top:.3em}.name{display:flex;align-items:center;gap:10px}.name img{width:42px}h1{font-size:31px;white-space:nowrap}.pick{padding-block:5px;grid-template-columns:40px minmax(0,1fr);gap:10px}.pick img{width:40px;height:40px;border-radius:9px}.pick b{font-size:16px}.pick span span{font-size:13px}ul{gap:2px}}
+@media(max-width:900px) and (orientation:landscape){.open{padding:0 13px}}
+</style>
+<main class="stage" id="stage">
+ <a class="pad" id="pad" href="https://zabatrivia.com/" aria-label="Open Zaba Trivia">
+  <img class="on" data-app="zaba" src="img/zaba.webp" alt="Zaba Trivia showing a question with four answers and a scoreboard">
+  <img data-app="doodlepop" src="img/doodlepop.webp" alt="DoodlePop with a drawing of a house and sun">
+  <img data-app="glowreel" src="img/glowreel.webp" alt="GlowReel with a glowing neon flower">
+ </a>
+</main>
+<script>
+{
+ // To add an app: copy an <li> above, add its screenshot to the tablet, and use the same data-app name on both.
+ const rows=[...document.querySelectorAll('#apps li')],pad=document.getElementById('pad'),stage=document.getElementById('stage');
+ const show=li=>{
+  for(const r of rows){const on=r===li;r.classList.toggle('on',on);r.firstElementChild.setAttribute('aria-pressed',on)}
+  for(const i of pad.children)i.classList.toggle('on',i.dataset.app===li.dataset.app);
+  const a=li.querySelector('.open');pad.href=a.href;pad.setAttribute('aria-label',a.getAttribute('aria-label'));stage.style.background=li.dataset.c;
+ };
+ for(const li of rows){li.firstElementChild.addEventListener('click',()=>show(li));li.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show(li)})}
+}
+</script>
+</body>
+</html>
