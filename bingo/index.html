@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bingo night</title>
+<meta name="claude:search" content="A 75-ball bingo game on one screen. One half draws numbers from a bag of colored balls, the other half is a bingo card the player taps to mark. A number caller mode swaps the card for a full board of called numbers, for groups using paper cards. Blues, sage green and violet in an overlapping circle pattern, with large bingo balls. Also known as a bingo caller, number drawer or bingo ball machine.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bingo">
+<meta name="description" content="Draw numbers and play your card on one screen, or just call numbers for paper cards.">
+<meta name="theme-color" content="#174558">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="canonical" href="https://thisaijourney.github.io/bingo/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thisaijourney.github.io/bingo/">
+<meta property="og:title" content="Bingo night">
+<meta property="og:description" content="Draw numbers and play your card on one screen, or just call numbers for paper cards.">
+<meta property="og:image" content="https://thisaijourney.github.io/bingo/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+/* ===== COLOR SCHEME: change these and the whole app follows ===== */
+:root{color-scheme:light;
+  --caller:#235f78;      /* number side background: deep teal */
+  --caller-dark:#174558; /* top bar, wells */
+  --table:#a9d5e6;       /* card side background: pale blue */
+  --paper:#ffffff;       /* bingo card */
+  --ink:#0f3040;         /* dark text */
+  --light:#f2fafd;       /* light text */
+  --action:#a6d6b4;      /* main button and card marks: sage */
+  --b:#459fca; --i:#5f5bb5; --n:#5da9a5; --g:#a6d6b4; --o:#235f78; /* ball colors */
+}
+*{box-sizing:border-box;min-width:0;min-height:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--caller-dark);color:var(--ink);font:600 16px/1.35 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button,select{font:800 15px/1.1 Nunito,system-ui,sans-serif;min-height:44px;border:0;border-radius:12px;padding:0 14px;color:inherit;cursor:pointer}
+select{font-size:16px;padding:0 8px}
+:focus-visible{outline:3px solid var(--paper);outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+[hidden]{display:none!important}
+.disp{font-family:"Lilita One","Arial Rounded MT Bold",Nunito,sans-serif;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{flex:none;display:flex;align-items:center;gap:8px;padding:6px 12px;color:var(--light)}
+header h1{flex:1;margin:0;font-size:24px;line-height:1;text-align:center}
+header button{background:var(--caller);color:var(--light)}
+@media(max-width:480px){header h1{font-size:0}}
+main{flex:1;display:grid;grid-template-columns:1fr 1fr}
+.half{container-type:size;overflow:hidden;position:relative}
+#caller{background:var(--caller);color:var(--light)}
+#table{background:var(--table)}
+@media (orientation:portrait){main{grid-template:1fr 1.15fr/1fr}.solo main{grid-template-rows:1fr 1.3fr}}
+
+.ball{--c:var(--b);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:radial-gradient(circle at 34% 26%,color-mix(in srgb,var(--c),white 45%),var(--c) 48%,color-mix(in srgb,var(--c),black 28%));container-type:inline-size}
+.ball>span{width:66cqw;height:66cqw;border-radius:50%;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:.95;box-shadow:inset 0 0 0 2cqw color-mix(in srgb,var(--c),black 12%)}
+.ball i{font-style:normal;font-size:17cqw}.ball b{font-weight:400;font-size:36cqw}
+.B,.I,.N,.G,.O{--t:var(--ink)}.B{--c:var(--b)}.I{--c:var(--i);--t:#fff}.N{--c:var(--n)}.G{--c:var(--g)}.O{--c:var(--o);--t:#fff}
+
+#in{height:100%;padding:clamp(8px,2.5cqh,24px) 16px;display:grid;gap:clamp(8px,2cqh,18px);justify-items:center;grid-template:minmax(0,1fr) auto auto auto/minmax(0,1fr);grid-template-areas:"ball" "last" "draw" "opts"}
+#well{grid-area:ball;align-self:center;width:min(78cqw,calc(100cqh - 270px));aspect-ratio:1;border-radius:50%;background:var(--table);color:var(--ink);display:grid;place-items:center;padding:5%;position:relative}
+#well .ball{width:100%}
+#well.pop .ball{animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:translateY(-60%) rotate(-140deg) scale(.4)}}
+#empty{text-align:center;padding:12%;font-size:clamp(15px,5cqw,24px);line-height:1.15}
+#last{grid-area:last;display:flex;gap:8px;justify-content:center;align-items:center;height:52px}
+#last .ball{width:52px;box-shadow:0 0 0 2px var(--table)}#last .ball b{font-size:44cqw}#last .ball i{display:none}#last .ball>span{width:72cqw;height:72cqw}
+#draw{grid-area:draw;width:min(100%,380px);min-height:62px;border-radius:18px;background:var(--action);color:var(--ink);font-size:27px;box-shadow:0 5px 0 color-mix(in srgb,var(--action),black 35%)}
+#draw:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--action),black 35%)}
+#draw:disabled{opacity:.55;cursor:default}
+#opts{grid-area:opts;display:flex;gap:8px;justify-content:center;align-items:center;width:100%}
+#opts>*{background:var(--caller-dark);color:var(--light)}
+#opts label{display:flex;align-items:center;border-radius:12px;padding-left:12px;font-weight:800;font-size:15px;white-space:nowrap}
+#opts select{background:transparent;color:inherit}#opts option{color:#111}
+[aria-pressed=true]::before{content:"✓ "}
+@container (max-height:470px){
+  #in{grid-template:minmax(0,1fr) minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:"ball last" "ball draw" "opts opts"}
+  #well{width:min(43cqw,calc(100cqh - 84px))}
+  #last{align-self:end;height:auto;gap:5px}#last .ball{width:min(44px,11cqw)}
+  #draw{align-self:start;min-height:56px;font-size:24px}
+}
+</style>
+<header>
+  <button id="home">Home</button>
+  <h1 class="disp">Bingo night</h1>
+  <button id="voice" aria-pressed="true">Voice</button>
+  <button id="fresh">New game</button>
+</header>
+<main>
+<section class="half" id="caller" aria-label="Number caller"><div id="in">
+  <div id="well" aria-live="polite"></div>
+  <div id="last" aria-label="Previous numbers"></div>
+  <button id="draw" class="disp">Draw</button>
+  <div id="opts">
+    <label>Auto draw <select id="auto"><option value="0">Off</option><option value="12">Slow</option><option value="7">Medium</option><option value="4">Fast</option></select></label>
+    <button id="mark" aria-pressed="false">Mark for me</button>
+    <button id="undo">Undo</button>
+  </div>
+</div></section>
+<style>
+#tb{height:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:clamp(8px,2.5cqh,24px) 14px}
+#bar{flex:none;display:flex;gap:8px;justify-content:center;width:100%}
+#bar>*{background:color-mix(in srgb,var(--table),white 45%);color:var(--ink)}
+#card{margin:auto;width:min(100%,560px,calc((100cqh - 116px)*.88));height:min(calc(100cqh - 116px),calc(100cqw*1.15),644px);background:var(--paper);border-radius:18px;padding:8px;display:grid;grid-template:.8fr repeat(5,1fr)/repeat(5,1fr);gap:4px;box-shadow:0 6px 0 color-mix(in srgb,var(--table),black 25%);container-type:size}
+#card h2{margin:0;display:grid;place-items:center;background:var(--c);color:var(--t);border-radius:9px;font-size:9.5cqh;line-height:1}
+#card button{min-height:0;padding:0;border-radius:9px;background:color-mix(in srgb,var(--table),white 80%);font-size:9cqh;position:relative;display:grid;place-items:center;isolation:isolate}
+#card .free{font-size:min(5cqh,5.6cqw)}
+#card .on::before{content:"";position:absolute;z-index:-1;height:92%;max-width:96%;aspect-ratio:1;border-radius:50%;background:var(--action);animation:dab .22s}
+@keyframes dab{from{transform:scale(1.7);opacity:0}}
+#card .win{background:var(--ink);}
+#card .no{animation:no .3s}@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#msg{flex:none;height:24px;font-weight:800;text-align:center;white-space:nowrap}
+@container (max-height:440px){
+  .side{display:grid!important;grid-template:auto minmax(0,1fr)/108px minmax(0,auto);justify-content:center;column-gap:14px!important}
+  .side #bar{flex-direction:column}.side #bar>*{width:100%}
+  .side #card{grid-area:1/2/3/3;margin:0;align-self:center;height:calc(100cqh - 26px);width:min(calc(100cqw - 150px),calc((100cqh - 26px)*.92))}
+  .side #msg{height:auto;white-space:normal;align-self:center;font-size:17px;line-height:1.2}
+}
+#board{flex:1;width:100%;max-width:720px;display:grid;gap:3px;background:var(--paper);border-radius:16px;padding:8px;grid-auto-flow:column;grid-template-rows:repeat(16,minmax(0,1fr));grid-auto-columns:minmax(0,1fr);box-shadow:0 6px 0 color-mix(in srgb,var(--table),black 25%)}
+#board>*{display:grid;place-items:center;border-radius:7px;font-size:clamp(13px,2.7cqh,24px);line-height:1;color:color-mix(in srgb,var(--ink),white 35%);background:color-mix(in srgb,var(--table),white 85%)}
+#board h2{margin:0;color:color-mix(in srgb,var(--c),black 25%);background:none;font-size:clamp(17px,3.6cqh,30px)}
+#board .hit{background:var(--c);color:var(--t)}
+#board .now{outline:3px solid var(--ink);outline-offset:-1px}
+@container (min-aspect-ratio:1/1){#board{grid-auto-flow:row;grid-template-rows:none;grid-auto-rows:minmax(0,1fr);grid-template-columns:repeat(16,minmax(0,1fr))}#board>*{font-size:clamp(13px,3cqw,22px)}}
+</style>
+<section class="half" id="table" aria-label="Bingo card"><div id="tb">
+  <div id="bar">
+    <select id="pat" aria-label="How to win"><option value="line">Any line</option><option value="corners">4 corners</option><option value="x">Big X</option><option value="all">Full card</option></select>
+    <button id="peek" aria-pressed="false">Called</button>
+    <button id="deal">New card</button>
+  </div>
+  <div id="card"></div>
+  <div id="board" aria-label="Called numbers"></div>
+  <div id="msg" role="status"></div>
+</div></section>
+</main>
+<style>
+.over{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3.5vh,34px);padding:16px;text-align:center}
+#start{background:var(--table)}
+#pattern{position:absolute;inset:0;width:100%;height:100%}
+#panel{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(14px,4vh,34px);width:min(100%,660px);padding:clamp(14px,4vh,34px) clamp(12px,3vw,32px);background:var(--light);border-radius:28px}
+.logo{display:flex;justify-content:center;width:min(100%,520px,95vh);margin:0}
+.logo .ball{width:21.5%;margin:0 -.8%}.logo .ball:nth-child(even){transform:translateY(16%)}.logo b{font-size:46cqw}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(100%,620px)}
+.pick button{background:color-mix(in srgb,var(--table),white 45%);color:var(--ink);border-radius:20px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 6px 0 color-mix(in srgb,var(--table),black 25%)}
+.pick svg{height:clamp(60px,17vh,130px);max-width:100%}
+.pick strong{font-weight:400;font-size:clamp(20px,5.4vw,27px)}
+.pick small{font-size:15px;font-weight:600;line-height:1.25}
+#resume{background:var(--ink);color:var(--light);padding:0 24px;font-size:17px;min-height:50px}
+#more{color:var(--caller);font-weight:800;padding:10px 14px;margin:-6px 0 -8px}
+#won{background:color-mix(in srgb,var(--caller-dark),transparent 12%);color:var(--light);overflow:hidden}
+#won p{margin:0;font-size:20px}#won div.row,dialog .row{display:flex;gap:10px;justify-content:center;position:relative}
+#won button,dialog button{background:var(--action);color:var(--ink);font-size:17px;min-height:52px;padding:0 20px}
+#won button+button,dialog button+button{background:var(--paper);box-shadow:inset 0 0 0 2px var(--ink)}
+#rain .ball{position:absolute;top:-90px;animation:fall 3s linear infinite}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+dialog{border:0;border-radius:20px;padding:24px;background:var(--paper);color:var(--ink);text-align:center;max-width:340px}
+dialog::backdrop{background:#0008}dialog p{margin:0 0 18px;font-size:19px;font-weight:800}
+</style>
+<div class="over" id="start"><svg id="pattern" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 1200"></svg><div id="panel">
+  <h1 class="logo disp" aria-label="Bingo"><span class="ball B"><span><b>B</b></span></span><span class="ball I"><span><b>I</b></span></span><span class="ball N"><span><b>N</b></span></span><span class="ball G"><span><b>G</b></span></span><span class="ball O"><span><b>O</b></span></span></h1>
+  <div class="pick">
+    <button id="goPlay"><svg viewBox="0 0 150 100" aria-hidden="true"><circle cx="38" cy="50" r="32" fill="var(--i)"/><circle cx="38" cy="50" r="20" fill="#fff"/><text x="38" y="58" text-anchor="middle" font-size="22" font-family="Lilita One" fill="var(--ink)">22</text><rect x="80" y="10" width="66" height="80" rx="8" fill="var(--caller)"/><g id="mini"></g></svg><strong class="disp">Play with a card</strong><small>Numbers on one side, your card on the other</small></button>
+    <button id="goCall"><svg viewBox="0 0 150 100" aria-hidden="true"><circle cx="75" cy="50" r="46" fill="var(--g)"/><circle cx="75" cy="50" r="30" fill="#fff"/><text x="75" y="42" text-anchor="middle" font-size="15" font-family="Lilita One" fill="var(--ink)">G</text><text x="75" y="67" text-anchor="middle" font-size="29" font-family="Lilita One" fill="var(--ink)">58</text></svg><strong class="disp">Just draw numbers</strong><small>For paper cards around the table</small></button>
+  </div>
+  <button id="resume" hidden>Resume game</button>
+  <a id="more" href="../">Back to This AI Journey</a>
+</div>
+</div>
+<div class="over" id="won" hidden><div id="rain" aria-hidden="true"></div>
+  <div class="logo disp" role="img" aria-label="Bingo!"><span class="ball B"><span><b>B</b></span></span><span class="ball I"><span><b>I</b></span></span><span class="ball N"><span><b>N</b></span></span><span class="ball G"><span><b>G</b></span></span><span class="ball O"><span><b>O</b></span></span></div>
+  <p id="wonText"></p>
+  <div class="row"><button id="again">Play again</button><button id="see">See my card</button></div>
+</div>
+<dialog id="ask"><p>Start over? This clears the numbers drawn so far.</p><div class="row"><button id="yes">Start over</button><button id="nope">Keep playing</button></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),L='BINGO',KEY='bingo-night-v1';
+const let_=n=>L[Math.floor((n-1)/15)];
+const rnd=n=>{const a=new Uint32Array(1),m=Math.floor(2**32/n)*n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=(a,n)=>Array.from({length:n},(_,i)=>a+i);
+// card is 25 numbers, row by row; 0 is the free space
+const makeCard=()=>{const cols=range(0,5).map(c=>shuffle(range(c*15+1,15)).slice(0,5));const k=range(0,25).map(i=>cols[i%5][Math.floor(i/5)]);k[12]=0;return k};
+const LINES=[...range(0,5).map(r=>range(r*5,5)),...range(0,5).map(c=>range(0,5).map(r=>r*5+c)),[0,6,12,18,24],[4,8,12,16,20]];
+const PATS={line:LINES,corners:[[0,4,20,24]],x:[[0,6,12,18,24,4,8,16,20]],all:[range(0,25)]};
+const newGame=()=>({bag:shuffle(range(1,75)),n:0,card:makeCard(),marks:[12],won:false});
+let S={mode:'play',voice:true,pat:'line',help:false,auto:0,...newGame()},atHome=true,peek=false,timer,note,lock;
+
+const called=()=>S.bag.slice(0,S.n);
+const ball=n=>`<div class="ball ${let_(n)} disp"><span><i>${let_(n)}</i><b>${n}</b></span></div>`;
+const winning=()=>PATS[S.pat].find(p=>p.every(i=>S.marks.includes(i)));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const say=t=>{if(!S.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;speechSynthesis.speak(u)}catch{}};
+const awake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch{}};
+
+function status(){
+  if(note)return note;
+  if(S.mode=='call'||peek)return `${S.n} called, ${75-S.n} left`;
+  if(S.won)return 'Bingo!';
+  const away=Math.min(...PATS[S.pat].map(p=>p.filter(i=>!S.marks.includes(i)).length));
+  return `${away} to go`;
+}
+function draw(){
+  const c=called(),cur=c[S.n-1],solo=S.mode=='call',showBoard=solo||peek,win=S.won?winning()||[]:[];
+  document.body.classList.toggle('solo',solo);
+  $('well').innerHTML=cur?ball(cur):`<div id="empty" class="disp">Tap Draw for the first number</div>`;
+  $('last').innerHTML=c.slice(-5,-1).reverse().map(ball).join('');
+  $('draw').disabled=S.n>=75;$('draw').textContent=S.n>=75?'All drawn':'Draw';
+  $('auto').value=S.auto;$('pat').value=S.pat;
+  $('voice').setAttribute('aria-pressed',S.voice);$('mark').setAttribute('aria-pressed',S.help);
+  $('mark').hidden=solo;$('undo').hidden=!solo;$('undo').disabled=!S.n;
+  $('bar').hidden=solo;$('peek').setAttribute('aria-pressed',peek);$('deal').hidden=S.n>0;
+  $('tb').classList.toggle('side',!showBoard);$('card').hidden=showBoard;$('board').hidden=!showBoard;
+  $('table').setAttribute('aria-label',showBoard?'Called numbers':'Bingo card');
+  if(showBoard)$('board').innerHTML=[...L].map((l,k)=>`<h2 class="disp ${l}">${l}</h2>`+range(k*15+1,15).map(n=>`<span class="disp ${l} ${c.includes(n)?'hit':''} ${n==cur?'now':''}">${n}</span>`).join('')).join('');
+  else{
+    if($('card').dataset.k!=S.card.join()){
+      $('card').dataset.k=S.card.join();
+      $('card').innerHTML=[...L].map(l=>`<h2 class="disp ${l}">${l}</h2>`).join('')+S.card.map((n,i)=>`<button class="disp ${n?'':'free'}" data-i="${i}">${n||'Free'}</button>`).join('');
+    }
+    $('card').querySelectorAll('button').forEach((b,i)=>{const on=S.marks.includes(i);b.classList.toggle('on',on);b.classList.toggle('win',win.includes(i));b.setAttribute('aria-label',(S.card[i]?let_(S.card[i])+' '+S.card[i]:'Free space')+(on?', marked':''))});
+  }
+  $('msg').textContent=status();
+  $('start').hidden=!atHome;$('resume').hidden=!S.n;
+}
+const update=()=>{draw();save()};
+function flash(t){note=t;$('msg').textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>{note='';$('msg').textContent=status()},1800)}
+function schedule(){clearTimeout(timer);if(S.auto&&S.n&&S.n<75&&!atHome&&$('won').hidden&&!$('ask').open&&!document.hidden)timer=setTimeout(next,S.auto*1000)}
+function check(){
+  if(S.won||S.mode=='call'||!winning())return false;
+  S.won=true;S.auto=0;peek=false;update();
+  $('wonText').textContent=`You got it in ${S.n} numbers.`;
+  $('rain').innerHTML=range(0,16).map(i=>`<div class="ball ${L[i%5]}" style="left:${i*6.3}%;width:${34+i*7%30}px;animation-delay:-${i*7%10*.3}s"></div>`).join('');
+  setTimeout(()=>{$('won').hidden=false;$('again').focus();setTimeout(()=>say('Bingo!'),900)},500);
+  return true;
+}
+function next(){
+  if(S.n>=75)return;
+  const n=S.bag[S.n++];
+  if(S.help&&S.mode=='play'){const i=S.card.indexOf(n);if(i>=0)S.marks.push(i)}
+  update();$('well').classList.remove('pop');void $('well').offsetWidth;$('well').classList.add('pop');
+  say(`${let_(n)}, ${n}`);awake();check();schedule();
+}
+function begin(mode){Object.assign(S,newGame(),{mode});clearTimeout(timer);atHome=false;peek=false;note='';$('won').hidden=true;update()}
+
+$('goPlay').onclick=()=>begin('play');$('goCall').onclick=()=>begin('call');
+$('resume').onclick=()=>{atHome=false;draw();schedule()};
+$('home').onclick=()=>{atHome=true;draw();schedule()};
+$('draw').onclick=()=>next();
+$('undo').onclick=()=>{S.n--;const r=shuffle(S.bag.slice(S.n));S.bag=[...called(),...r];update();schedule()};
+$('auto').onchange=e=>{S.auto=+e.target.value;update();if(S.auto&&!S.n)next();else schedule()};
+$('voice').onclick=()=>{S.voice=!S.voice;if(!S.voice)try{speechSynthesis.cancel()}catch{}update()};
+$('mark').onclick=()=>{S.help=!S.help;if(S.help){const c=called();S.card.forEach((n,i)=>{if(c.includes(n)&&!S.marks.includes(i))S.marks.push(i)})}update();check();schedule()};
+$('pat').onchange=e=>{S.pat=e.target.value;S.won=false;update();check();schedule()};
+$('peek').onclick=()=>{peek=!peek;note='';draw()};
+$('deal').onclick=()=>{S.card=makeCard();S.marks=[12];update()};
+$('card').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,n=S.card[i];if(!n||S.won)return;
+  if(S.marks.includes(i))S.marks=S.marks.filter(x=>x!=i);
+  else if(called().includes(n))S.marks.push(i);
+  else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');flash(`${let_(n)} ${n} hasn't been called yet`);return}
+  note='';update();check();schedule();
+};
+$('fresh').onclick=()=>{if(!S.n)return begin(S.mode);$('ask').showModal();schedule()};
+$('yes').onclick=()=>{$('ask').close();begin(S.mode)};$('nope').onclick=()=>$('ask').close();
+$('ask').onclose=()=>schedule();
+$('again').onclick=()=>begin('play');$('see').onclick=()=>{$('won').hidden=true;draw()};
+document.addEventListener('visibilitychange',()=>{schedule();if(!document.hidden&&S.n&&!atHome)awake()});
+document.addEventListener('keydown',e=>{if(e.code=='Space'&&!atHome&&$('won').hidden&&!$('ask').open&&e.target==document.body){e.preventDefault();next()}});
+$('mini').innerHTML=range(0,20).map(i=>`<rect x="${85+i%5*11.6}" y="${24+Math.floor(i/5)*15.5}" width="10" height="13" rx="2" fill="${[0,6,12,18,3].includes(i)?'var(--action)':'#fff'}"/>`).join('')+[...'bingo'].map((l,i)=>`<circle cx="${90+i*11.6}" cy="17" r="4" fill="var(--${l})"/>`).join('');
+
+// overlapping-circle pattern: petals on every edge of a square lattice, turned 45 degrees
+{const s=150,C=['--table','--table','--b','--caller','--i','--n','--g','--b'];let k=7;const c=()=>`var(${C[(k=(k*1103+377)%9973)%8]})`;let q='',e='';
+for(let x=-6;x<14;x++)for(let y=-6;y<14;y++){const X=x*s,Y=y*s,R=s/Math.SQRT2;q+=`<rect x="${X}" y="${Y}" width="${s}" height="${s}" fill="${c()}"/>`;
+e+=`<path fill="${c()}" d="M${X} ${Y}a${R} ${R} 0 0 1 ${s} 0a${R} ${R} 0 0 1 ${-s} 0"/><path fill="${c()}" d="M${X} ${Y}a${R} ${R} 0 0 1 0 ${s}a${R} ${R} 0 0 1 0 ${-s}"/>`}
+$('pattern').innerHTML=`<g transform="rotate(45 600 600)">${q}${e}</g>`}
+
+const start=d=>{
+  let o=d&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(o&&Array.isArray(o.bag)&&o.bag.length==75&&Array.isArray(o.card)){S={...S,...o};S.auto=0}
+  if(d&&d.S)atHome=!!d.atHome;
+  draw();
+};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,atHome}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
