@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>BingoMobile</title>
-<meta name="claude:search" content="A 75-ball bingo game on one screen. One half draws numbers from a bag of colored balls, the other half is a bingo card the player taps to mark. A number caller mode swaps the card for a full board of called numbers, for groups using paper cards. Blues, sage green and violet in an overlapping circle pattern, with large bingo balls. Also known as a bingo caller, number drawer or bingo ball machine.">
+<meta name="claude:search" content="A 75-ball bingo game on one screen. One half draws numbers from a bag of colored balls, the other half is a bingo card the player taps to mark. A number caller mode swaps the card for a full board of called numbers, for groups using paper cards. A photo of a paper bingo card can be read to copy its numbers into the app. Blues, sage green and violet in an overlapping circle pattern, with large bingo balls. Also known as a bingo caller, number drawer or bingo ball machine.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BingoMobile">
@@ -29,6 +29,7 @@
   --ink:#0f3040;         /* dark text */
   --light:#f2fafd;       /* light text */
   --action:#a6d6b4;      /* main button and card marks: sage */
+  --hb:#1a6da2; --hi:#453da6; --hn:#14746f; --hg:#357a4c; --ho:#0f3040; /* B-I-N-G-O header tiles */
   --b:#459fca; --i:#5f5bb5; --n:#5da9a5; --g:#a6d6b4; --o:#235f78; /* ball colors */
 }
 *{box-sizing:border-box;min-width:0;min-height:0}
@@ -58,7 +59,7 @@ main{flex:1;display:grid;grid-template-columns:1fr 1fr}
   background:radial-gradient(circle at 34% 26%,color-mix(in srgb,var(--c),white 45%),var(--c) 48%,color-mix(in srgb,var(--c),black 28%));container-type:inline-size}
 .ball>span{width:66cqw;height:66cqw;border-radius:50%;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:.95;box-shadow:inset 0 0 0 2cqw color-mix(in srgb,var(--c),black 12%)}
 .ball i{font-style:normal;font-size:17cqw}.ball b{font-weight:400;font-size:36cqw}
-.B,.I,.N,.G,.O{--t:var(--ink)}.B{--c:var(--b)}.I{--c:var(--i);--t:#fff}.N{--c:var(--n)}.G{--c:var(--g)}.O{--c:var(--o);--t:#fff}
+.B,.I,.N,.G,.O{--t:var(--ink)}.B{--c:var(--b);--h:var(--hb)}.I{--c:var(--i);--h:var(--hi);--t:#fff}.N{--c:var(--n);--h:var(--hn)}.G{--c:var(--g);--h:var(--hg)}.O{--c:var(--o);--h:var(--ho);--t:#fff}
 
 #in{height:100%;padding:clamp(8px,2.5cqh,24px) 16px;display:grid;gap:clamp(8px,2cqh,18px);justify-items:center;grid-template:minmax(0,1fr) auto auto auto/minmax(0,1fr);grid-template-areas:"ball" "last" "draw" "opts"}
 #well{grid-area:ball;align-self:center;width:min(78cqw,calc(100cqh - 270px));aspect-ratio:1;border-radius:50%;background:var(--table);color:var(--ink);display:grid;place-items:center;position:relative}
@@ -112,8 +113,8 @@ main{flex:1;display:grid;grid-template-columns:1fr 1fr}
 #tb{height:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:clamp(8px,2.5cqh,24px) 14px}
 #bar{flex:none;display:flex;gap:8px;justify-content:center;width:100%}
 #bar>*{background:color-mix(in srgb,var(--table),white 45%);color:var(--ink)}
-#card{margin:auto;width:min(100%,560px,calc((100cqh - 116px)*.88));height:min(calc(100cqh - 116px),calc(100cqw*1.15),644px);background:var(--paper);border-radius:18px;padding:8px;display:grid;grid-template:.8fr repeat(5,1fr)/repeat(5,1fr);gap:4px;box-shadow:0 6px 0 color-mix(in srgb,var(--table),black 25%);container-type:size}
-#card h2{margin:0;display:grid;place-items:center;background:var(--c);color:var(--t);border-radius:9px;font-size:9.5cqh;line-height:1}
+#card{margin:auto;width:min(100%,560px,calc((100cqh - 116px)*.88));height:min(calc(100cqh - 116px),calc(100cqw*1.15),644px);background:var(--paper);border-radius:18px;padding:8px;display:grid;grid-template:1.12fr repeat(5,1fr)/repeat(5,1fr);gap:4px;box-shadow:0 6px 0 color-mix(in srgb,var(--table),black 25%);container-type:size}
+.grid h2{margin:0;display:grid;place-items:center;background:var(--h);color:#fff;border-radius:9px;font-size:min(14cqh,16cqw);line-height:1;box-shadow:inset 0 -.09em 0 #0003}
 #card button{min-height:0;padding:0;border-radius:9px;background:color-mix(in srgb,var(--table),white 80%);font-size:9cqh;position:relative;display:grid;place-items:center;isolation:isolate}
 #card .free{font-size:min(5cqh,5.6cqw)}
 #card .on::before{content:"";position:absolute;z-index:-1;height:92%;max-width:96%;aspect-ratio:1;border-radius:50%;background:var(--action);animation:dab .22s}
@@ -131,17 +132,19 @@ main{flex:1;display:grid;grid-template-columns:1fr 1fr}
 #board>*,#pool>*{display:grid;place-items:center;border-radius:7px;font-size:clamp(13px,2.7cqh,24px);line-height:1;color:var(--ink);background:color-mix(in srgb,var(--table),white 85%)}
 #pool{grid-area:pool;width:100%;max-width:640px;display:grid;gap:2px;background:var(--paper);border-radius:12px;padding:5px;grid-template-columns:repeat(16,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
 #pool>*{font-size:clamp(13px,3cqw,18px)}
-#board h2,#pool h2{margin:0;color:color-mix(in srgb,var(--c),black 25%);background:none;font-size:clamp(17px,3.6cqh,30px)}#pool h2{font-size:clamp(15px,3.6cqw,22px)}
+#board h2,#pool h2{margin:0;color:#fff;background:var(--h);font-size:clamp(17px,3.6cqh,30px);box-shadow:0 0 0 1px var(--h)}#pool h2{font-size:clamp(16px,4cqw,24px)}
 #board .hit,#pool .hit{background:var(--c);color:var(--t)}
 #board .now,#pool .now{outline:3px solid var(--ink);outline-offset:-1px}
-@container (min-aspect-ratio:1/1){#board{grid-auto-flow:row;grid-template-rows:none;grid-auto-rows:minmax(0,1fr);grid-template-columns:repeat(16,minmax(0,1fr))}#board>*{font-size:clamp(13px,3cqw,22px)}}
+@container (min-aspect-ratio:1/1){#board{grid-auto-flow:row;grid-template-rows:none;grid-auto-rows:minmax(0,1fr);grid-template-columns:repeat(16,minmax(0,1fr))}#board>*{font-size:clamp(13px,3cqw,22px)}#board h2{font-size:clamp(18px,4.6cqw,34px)}}
 </style>
 <section class="half" id="table" aria-label="Bingo card"><div id="tb">
   <div id="bar">
     <select id="pat" aria-label="How to win"><option value="line">Any line</option><option value="corners">4 corners</option><option value="x">Big X</option><option value="all">Full card</option></select>
+    <button id="snap">Scan card</button>
     <button id="deal">New card</button>
+    <input id="photo" type="file" accept="image/*" hidden>
   </div>
-  <div id="card"></div>
+  <div id="card" class="grid"></div>
   <div id="board" aria-label="Called numbers"></div>
   <div id="msg" role="status"></div>
 </div></section>
@@ -175,7 +178,7 @@ dialog::backdrop{background:#0008}dialog p{margin:0 0 18px;font-size:19px;font-w
 <div class="over" id="start"><svg id="pattern" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 1200"></svg><img id="car" src="car.webp" alt="" width="700" height="538"><div id="panel">
   <h1 class="logo disp" aria-label="Bingo"><span class="ball B"><span><b>B</b></span></span><span class="ball I"><span><b>I</b></span></span><span class="ball N"><span><b>N</b></span></span><span class="ball G"><span><b>G</b></span></span><span class="ball O"><span><b>O</b></span></span></h1>
   <div class="pick">
-    <button id="goPlay"><svg viewBox="0 0 150 100" aria-hidden="true"><circle cx="38" cy="50" r="32" fill="var(--i)"/><circle cx="38" cy="50" r="20" fill="#fff"/><text x="38" y="58" text-anchor="middle" font-size="22" font-family="Lilita One" fill="var(--ink)">22</text><rect x="80" y="10" width="66" height="80" rx="8" fill="var(--caller)"/><g id="mini"></g></svg><strong class="disp">Play with a card</strong><small>Numbers on one side, your card on the other</small></button>
+    <button id="goPlay"><svg viewBox="0 0 150 100" aria-hidden="true"><circle cx="38" cy="50" r="32" fill="var(--i)"/><circle cx="38" cy="50" r="20" fill="#fff"/><text x="38" y="58" text-anchor="middle" font-size="22" font-family="Lilita One" fill="var(--ink)">22</text><rect x="80" y="8" width="66" height="82" rx="8" fill="var(--paper)" stroke="var(--caller)" stroke-width="2.5"/><g id="mini"></g></svg><strong class="disp">Play with a card</strong><small>Numbers on one side, your card on the other</small></button>
     <button id="goCall"><svg viewBox="0 0 150 100" aria-hidden="true"><circle cx="75" cy="50" r="46" fill="var(--g)"/><circle cx="75" cy="50" r="30" fill="#fff"/><text x="75" y="42" text-anchor="middle" font-size="15" font-family="Lilita One" fill="var(--ink)">G</text><text x="75" y="67" text-anchor="middle" font-size="29" font-family="Lilita One" fill="var(--ink)">58</text></svg><strong class="disp">Just draw numbers</strong><small>For paper cards around the table</small></button>
   </div>
   <button id="resume" hidden>Resume game</button>
@@ -187,6 +190,32 @@ dialog::backdrop{background:#0008}dialog p{margin:0 0 18px;font-size:19px;font-w
   <p id="wonText"></p>
   <div class="row"><button id="again">Play again</button><button id="see">See my card</button></div>
 </div>
+<style>
+#scan{background:var(--caller-dark);color:var(--light);justify-content:flex-start;gap:10px;padding:10px 14px 14px}
+#scan button{background:var(--caller);color:var(--light)}#scan .go{background:var(--action);color:var(--ink);font-size:18px;min-height:52px;padding:0 26px}#scan button:disabled{opacity:.5}
+#s-top{display:flex;width:100%;align-items:center;gap:12px;text-align:start}#s-say{flex:1;margin:0;font-size:17px;line-height:1.3;font-weight:800}
+#scan section{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+#s-wait{justify-content:center}#s-wait .ball{width:120px;animation:roll 1.4s linear infinite}@keyframes roll{to{transform:rotate(360deg)}}
+#s-stage{flex:1;width:100%;position:relative;display:grid;place-items:center;touch-action:none;container-type:size}#s-img{max-width:calc(100cqw - 24px);max-height:calc(100cqh - 24px);width:auto;height:auto;border-radius:8px}
+#s-lines{position:absolute;overflow:visible;pointer-events:none}#s-lines path{stroke:#a6ffcb;stroke-width:2;fill:none;filter:drop-shadow(0 0 1px #000)}
+#s-stage button{position:absolute;width:48px;height:48px;margin:-24px;padding:0;border-radius:50%;background:#a6ffcb44!important;border:3px solid #fff;box-shadow:0 0 0 2px #0008;touch-action:none}
+.row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;flex:none}
+#s-pair{flex:1;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:14px;container-type:size;place-items:center}
+#s-pair>div{container-type:size;width:100%;height:100%;display:grid;place-items:center}
+#s-flat{width:min(100cqw,85cqh,520px);aspect-ratio:1;border-radius:14px;align-self:center}
+#s-card{width:min(100cqw,85cqh,520px);aspect-ratio:1/1.17;background:var(--paper);border-radius:14px;padding:6px;display:grid;grid-template:1.12fr repeat(5,1fr)/repeat(5,1fr);gap:4px;container-type:size;color:var(--ink)}
+#s-card button,#s-card span{min-height:0;padding:0;border-radius:8px;background:color-mix(in srgb,var(--table),white 75%);color:var(--ink);font-size:9cqh;display:grid;place-items:center}#s-card span{background:var(--action);font-size:5cqh}
+#s-card .ask{background:#ffe3a3;box-shadow:inset 0 0 0 3px #d9822b}
+@media(orientation:portrait){#s-pair{grid-template:.8fr 1fr/1fr}#s-flat{width:min(100cqw,100cqh)}}
+#s-pick div{display:grid;grid-template-columns:repeat(5,52px);gap:8px;justify-content:center}#s-pick button{background:color-mix(in srgb,var(--table),white 60%)!important;box-shadow:none!important;color:var(--ink);padding:0;font-size:22px}#s-pick [aria-current]{background:var(--action)!important}
+</style>
+<div class="over" id="scan" hidden>
+  <div id="s-top"><p id="s-say" role="status"></p><button id="s-close">Cancel</button></div>
+  <section id="s-wait"><div class="ball I disp"><span><b>?</b></span></div></section>
+  <section id="s-fit" hidden><div id="s-stage"><canvas id="s-img"></canvas><svg id="s-lines"></svg><button aria-label="Top left corner"></button><button aria-label="Top right corner"></button><button aria-label="Bottom right corner"></button><button aria-label="Bottom left corner"></button></div><button class="go" id="s-read">Read numbers</button></section>
+  <section id="s-check" hidden><div id="s-pair"><div><canvas id="s-flat" width="400" height="400"></canvas></div><div><div id="s-card" class="grid"></div></div></div><div class="row2"><button id="s-refit">Fix the corners</button><button class="go" id="s-use">Use this card</button></div></section>
+</div>
+<dialog id="s-pick"></dialog>
 <dialog id="ask"><p>Start over? This clears the numbers drawn so far.</p><div class="row"><button id="yes">Start over</button><button id="nope">Keep playing</button></div></dialog>
 <script>
 {
@@ -248,7 +277,7 @@ function draw(){
 }
 const update=()=>{draw();save()};
 function flash(t){note=t;$('msg').textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>{note='';$('msg').textContent=status()},1800)}
-function schedule(){clearTimeout(timer);if(S.auto&&S.n&&S.n<75&&!atHome&&$('won').hidden&&!$('ask').open&&!document.hidden)timer=setTimeout(next,S.auto*1000)}
+function schedule(){clearTimeout(timer);if(S.auto&&S.n&&S.n<75&&!atHome&&$('won').hidden&&!$('ask').open&&$('scan').hidden&&!document.hidden)timer=setTimeout(next,S.auto*1000)}
 function check(){
   if(S.won||S.mode=='call'||!winning())return false;
   S.won=true;S.auto=0;update();
@@ -264,7 +293,7 @@ function next(){
   update();$('well').classList.remove('pop');void $('well').offsetWidth;$('well').classList.add('pop');
   say(n);awake();check();schedule();
 }
-function begin(mode){Object.assign(S,newGame(),{mode});clearTimeout(timer);atHome=false;note='';$('won').hidden=true;update();preload()}
+function begin(mode){Object.assign(S,newGame(),{mode});if(S.mine)S.card=[...S.mine];clearTimeout(timer);atHome=false;note='';$('won').hidden=true;update();preload()}
 
 $('goPlay').onclick=()=>begin('play');$('goCall').onclick=()=>begin('call');
 $('resume').onclick=()=>{atHome=false;draw();preload();schedule()};
@@ -273,9 +302,14 @@ $('draw').onclick=()=>next();
 $('undo').onclick=()=>{S.n--;const r=shuffle(S.bag.slice(S.n));S.bag=[...called(),...r];update();schedule()};
 $('auto').onchange=e=>{S.auto=+e.target.value;update();if(S.auto&&!S.n)next();else schedule()};
 $('voice').onchange=e=>{S.voice=e.target.value;player.pause();update();loaded='';preload();say(S.n?called()[S.n-1]:'bingo')};
-$('mark').onclick=()=>{S.help=!S.help;if(S.help){const c=called();S.card.forEach((n,i)=>{if(c.includes(n)&&!S.marks.includes(i))S.marks.push(i)})}update();check();schedule()};
+const catchUp=()=>{const c=called();S.card.forEach((n,i)=>{if(c.includes(n)&&!S.marks.includes(i))S.marks.push(i)})};
+$('mark').onclick=()=>{S.help=!S.help;if(S.help)catchUp();update();check();schedule()};
 $('pat').onchange=e=>{S.pat=e.target.value;S.won=false;update();check();schedule()};
-$('deal').onclick=()=>{S.card=makeCard();S.marks=[12];update()};
+// a scanned paper card is kept for every new game until "New card" is tapped
+$('snap').onclick=()=>$('photo').click();
+$('photo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;clearTimeout(timer);
+  try{(await import('./scan.js')).open(f,k=>{if(k){S.mine=k;S.card=[...k];S.marks=[12];S.won=false;if(S.help)catchUp();update();flash('Your paper card is ready');check()}schedule()})}catch{flash("The scanner didn't load. Try again.");schedule()}};
+$('deal').onclick=()=>{S.mine=null;S.card=makeCard();S.marks=[12];update()};
 $('card').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,n=S.card[i];if(!n||S.won)return;
   if(S.marks.includes(i))S.marks=S.marks.filter(x=>x!=i);
@@ -288,8 +322,8 @@ $('yes').onclick=()=>{$('ask').close();begin(S.mode)};$('nope').onclick=()=>$('a
 $('ask').onclose=()=>schedule();
 $('again').onclick=()=>begin('play');$('see').onclick=()=>{$('won').hidden=true;draw()};
 document.addEventListener('visibilitychange',()=>{schedule();if(!document.hidden&&S.n&&!atHome)awake()});
-document.addEventListener('keydown',e=>{if(e.code=='Space'&&!atHome&&$('won').hidden&&!$('ask').open&&e.target==document.body){e.preventDefault();next()}});
-$('mini').innerHTML=range(0,20).map(i=>`<rect x="${85+i%5*11.6}" y="${24+Math.floor(i/5)*15.5}" width="10" height="13" rx="2" fill="${[0,6,12,18,3].includes(i)?'var(--action)':'#fff'}"/>`).join('')+[...'bingo'].map((l,i)=>`<circle cx="${90+i*11.6}" cy="17" r="4" fill="var(--${l})"/>`).join('');
+document.addEventListener('keydown',e=>{if(e.code=='Space'&&!atHome&&$('won').hidden&&!$('ask').open&&$('scan').hidden&&e.target==document.body){e.preventDefault();next()}});
+$('mini').innerHTML=range(0,20).map(i=>`<rect x="${85+i%5*11.6}" y="${24+Math.floor(i/5)*15.5}" width="10" height="13" rx="2" fill="${[0,6,12,18,3].includes(i)?'var(--action)':'var(--table)'}"/>`).join('')+[...L].map((l,i)=>`<rect x="${84.4+i*11.6}" y="12" width="11.2" height="11" rx="2" fill="var(--h${l.toLowerCase()})"/><text x="${90+i*11.6}" y="21" text-anchor="middle" font-size="10" font-family="Lilita One" fill="#fff">${l}</text>`).join('');
 
 // overlapping-circle pattern: petals on every edge of a square lattice, turned 45 degrees
 {const s=150,C=['--table','--table','--b','--caller','--i','--n','--g','--b'];let k=7;const c=()=>`var(${C[(k=(k*1103+377)%9973)%8]})`;let q='',e='';
