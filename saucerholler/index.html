@@ -226,7 +226,7 @@ addEventListener('keydown',e=>{if(e.key==='p'||e.key==='Escape')mode==='pause'?$
 document.addEventListener('visibilitychange',()=>document.hidden&&pause());addEventListener('resize',()=>W&&size());document.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---------- recording: a 720x1280 video of the game, its score and its sound ---------- */
-const RW=720,RH=1280,MAXS=180,URLT='thisaijourney.github.io';
+const RW=720,RH=1280,MAXS=180,URLT='thisaijourney.github.io',TAG='@thisaijourney';
 const MIME=window.MediaRecorder?['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.4D401F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m)):'';
 let framed=true;try{framed=self!==top}catch{}
 const canRec=!!MIME&&!!cv.captureStream&&!framed; // an embedded copy can't save or share files
@@ -257,13 +257,13 @@ function film(dt){
  if(!rec)return;if(rec.m&&rec.m.state==='paused')return;recT+=dt;if(recT<.03)return;const el=Math.min(.1,recT);recT=0;
  if(!rec.ending){const o=Math.floor(rec.t);rec.t+=el;if(Math.floor(rec.t)!==o)recUI();if(rec.t>=MAXS){finish(false);toast('Video full. Share it when you\u2019re done!',2200)}}
  rg.drawImage(rback,0,0);const L=IM.logo,lh=w=>w*L.naturalHeight/L.naturalWidth,logo=(w,y)=>{rg.imageSmoothingEnabled=false;rg.drawImage(L,(RW-w)/2,y,w,lh(w));rg.imageSmoothingEnabled=true};
- if(rec.ending){logo(600,190);txt('Score',RW/2,600,30,'#ffd23e');txt(rec.score.toLocaleString(),RW/2,652,62);txt('Made it to wave '+rec.wave,RW/2,752,24,'#d0f8e8');txt('Can you beat me?',RW/2,850,32,'#ffd23e');txt('Play free at',RW/2,930,24);txt(URLT,RW/2,976,27);return}
+ if(rec.ending){logo(600,190);txt('Score',RW/2,600,30,'#ffd23e');txt(rec.score.toLocaleString(),RW/2,652,62);txt('Made it to wave '+rec.wave,RW/2,752,24,'#d0f8e8');txt('Can you beat me?',RW/2,826,32,'#ffd23e');txt('Follow on TikTok',RW/2,906,22);txt(TAG,RW/2,944,40,'#80d8c8');txt('Play free at',RW/2,1026,20);txt(URLT,RW/2,1062,25);return}
  const tall=H/W>1.55,z=tall?RH/H:Math.min(RW/W,900/H),w=W*z,h=H*z,x=(RW-w)/2,y=tall?0:Math.max(280,(RH-h)/2+(H<W?30:90));
  if(!tall){rg.fillStyle=INK;rg.fillRect(0,y-8,RW,h+16);logo(Math.min(560,(y-50)*L.naturalWidth/L.naturalHeight),Math.max(24,(y-lh(Math.min(560,(y-50)*L.naturalWidth/L.naturalHeight)))/2))}
  rg.drawImage(cv,x,y,w,h);
  const hy=y+(tall?64:18),cx=[x+24,RW/2,x+w-24],A=['left','center','right'];[['Score',score.toLocaleString()],['Wave',''+wave],['Hot','x'+mult()]].forEach(([a,b],i)=>{txt(a,cx[i],hy,20,'#ffd23e',A[i]);txt(b,cx[i],hy+28,28,'#fff',A[i])});
  if($('toast').classList.contains('on')){const s=$('toast').textContent;txt(s,RW/2,y+h*(tall?.26:.34),Math.min(38,640/s.length),'#ffe45c')}
- if(!tall&&RH-y-h>70)txt('Play free at '+URLT,RW/2,y+h+Math.min(60,(RH-y-h)/2-8),18);else if(tall)txt(URLT,RW/2,hy+76,15,'#fff4d0');
+ if(tall)txt(TAG,RW/2,hy+78,24,'#80d8c8');else if(RH-y-h>110){txt(TAG,RW/2,y+h+30,34,'#80d8c8');txt('Play free at '+URLT,RW/2,y+h+84,18)}else txt(TAG,RW/2,hy+76,24,'#80d8c8');
 }
 function waitClip(){$('vt').textContent='Making your video';$('vn').textContent='Adding your score at the end.';$('vv').style.visibility='hidden';for(const i of['vs','vd','vcap'])$(i).hidden=true;$('vp').hidden=false}
 const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -271,7 +271,7 @@ function openClip(){if(!clip)return;const sh=!!navigator.canShare?.({files:[clip
  $('vs').hidden=!sh;$('vd').hidden=ios&&sh;$('vcap').hidden=false;$('vn').textContent=sh?(ios?'Tap Share to pick an app, or choose Save Video.':'Share it to an app, or save it to post later.'):'Save it, then upload it to TikTok, Reels or Shorts.';$('vp').hidden=false}
 $('vs').onclick=()=>navigator.share({files:[clip.f]}).catch(e=>{if(e.name!=='AbortError'){$('vn').textContent='That app didn\u2019t take the video. Try saving it first.';$('vd').hidden=false}});
 $('vd').onclick=()=>{const a=document.createElement('a');a.href=clip.url;a.download=clip.f.name;document.body.append(a);a.click();a.remove();$('vn').textContent='Saved to your downloads.'};
-$('vcap').onclick=()=>{const c=`I scored ${clip.score.toLocaleString()} in Saucer Holler! Can you beat me? Play free at ${URLT}/saucerholler #SaucerHoller #RetroGaming #ThisAIJourney`;navigator.clipboard?.writeText(c).then(()=>$('vn').textContent='Caption copied. Paste it into your post.').catch(()=>$('vn').textContent=c)};
+$('vcap').onclick=()=>{const c=`I scored ${clip.score.toLocaleString()} in Saucer Holler! Can you beat me? Play free at ${URLT}/saucerholler Follow ${TAG} #SaucerHoller #RetroGaming #ThisAIJourney`;navigator.clipboard?.writeText(c).then(()=>$('vn').textContent='Caption copied. Paste it into your post.').catch(()=>$('vn').textContent=c)};
 $('vx').onclick=()=>{$('vv').pause();$('vp').hidden=true;if(rec)rec.open=false};
 $('vidb').onclick=openClip;
 $('recb').onclick=()=>{wake();if(rec)finish(true);else{if(mode!=='pause'&&mode!=='clear')mode='title';$('go').click();begin()}};
