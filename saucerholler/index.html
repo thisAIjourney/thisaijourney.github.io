@@ -81,12 +81,12 @@ h1{font:400 clamp(25px,7.6vw,40px)/1.2 "Press Start 2P",monospace;margin:8px 0 1
 #vp{position:fixed;inset:0;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top,0px)) 14px max(14px,env(safe-area-inset-bottom,0px));background:rgba(28,16,48,.8)}#vp[hidden]{display:none}
 #vc{width:min(440px,100%);max-height:100%;background:linear-gradient(#2c4aa8,#1a2260);color:#fff;box-shadow:inset 0 0 0 4px #fff4d0,inset 0 0 0 8px #7888d0,0 0 0 4px #1c1030;padding:20px;text-align:center;display:grid;gap:12px;justify-items:center}
 #vc h2{font:400 17px/1.3 "Press Start 2P",monospace;color:#ffd23e;margin:0}#vc p{margin:0;font-size:20px;line-height:1.05}
-#vv{height:min(46vh,470px);aspect-ratio:9/16;background:#1c1030;border:3px solid #1c1030;display:block}#vb{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;width:100%}#vb button{font-size:13px;flex:1 1 auto}#vb [hidden]{display:none}#vs{background:#d8382c;color:#fff;box-shadow:inset 4px 4px 0 #ff8a68,inset -4px -4px 0 #841c34,0 0 0 4px #1c1030}
+#vv{height:min(46vh,470px);aspect-ratio:9/16;background:#1c1030;border:3px solid #1c1030;display:block}#vb{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;width:100%}#vb button{font-size:13px;flex:1 1 auto}#vb [hidden],#vv[hidden]{display:none}#vl{flex:1 1 100%;font:400 13px/1.3 "Press Start 2P",monospace;color:#ffe45c;padding:14px 4px}#vs{background:#d8382c;color:#fff;box-shadow:inset 4px 4px 0 #ff8a68,inset -4px -4px 0 #841c34,0 0 0 4px #1c1030}
 @media(max-height:430px){#vc{width:min(680px,100%);grid-template-columns:auto minmax(0,1fr);gap:8px 20px;padding:16px;align-content:center}#vv{height:calc(100vh - 70px);grid-row:1/4;grid-column:1}#vc>:not(#vv){grid-column:2}#row{gap:10px}#go{min-height:44px}#recb{display:flex;align-items:center}#vidb{min-height:40px;padding:6px;margin-bottom:9px}}
 </style>
 <div id="vp" hidden role="dialog" aria-label="Your video"><div id="vc">
  <h2 id="vt">Your video</h2><video id="vv" playsinline controls></video><p id="vn"></p>
- <div id="vb"><button id="vs">Share</button><button id="vd">Save</button><button id="vcap">Copy caption</button><button id="vx">Close</button></div>
+ <div id="vb"><button id="vs">Share</button><button id="vd">Save</button><a id="vl" hidden target="_blank" rel="noopener" href="https://thisaijourney.github.io/saucerholler/">Open the live game</a><button id="vcap">Copy caption</button><button id="vx">Close</button></div>
 </div></div>
 <script>
 {
@@ -231,8 +231,8 @@ const MIME=window.MediaRecorder?['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video
 let framed=true;try{framed=self!==top}catch{}
 const canRec=!!MIME&&!!cv.captureStream&&!framed; // an embedded copy can't save or share files
 let rc,rg,rback,rec=null,clip=null,recT=0;
-const recUI=()=>{const on=!!rec&&!rec.ending,t=rec?Math.floor(rec.t):0;$('hrec').hidden=!canRec||mode!=='play';$('hrec').classList.toggle('on',on);$('hrec').lastElementChild.textContent=on?Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):'';$('hrec').setAttribute('aria-label',on?'Stop recording':'Record video');
- $('recb').hidden=!canRec;$('recb').classList.toggle('on',on);$('recb').lastElementChild.textContent=on?'Finish':'Record';$('recb').disabled=!!rec?.ending;
+const recUI=()=>{const on=!!rec&&!rec.ending,t=rec?Math.floor(rec.t):0;$('hrec').hidden=mode!=='play';$('hrec').classList.toggle('on',on);$('hrec').lastElementChild.textContent=on?Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):'';$('hrec').setAttribute('aria-label',on?'Stop recording':'Record video');
+ $('recb').classList.toggle('on',on);$('recb').lastElementChild.textContent=on?'Finish':'Record';$('recb').disabled=!!rec?.ending;
  $('vidb').hidden=!(clip||rec?.ending)||mode==='play';$('vidb').textContent=clip?'Share your video':'Making video';$('vidb').disabled=!clip};
 function begin(){
  if(!canRec||rec)return;wake();if(clip){URL.revokeObjectURL(clip.url);clip=null}
@@ -265,6 +265,7 @@ function film(dt){
  if($('toast').classList.contains('on')){const s=$('toast').textContent;txt(s,RW/2,y+h*(tall?.26:.34),Math.min(38,640/s.length),'#ffe45c')}
  if(tall)txt(TAG,RW/2,hy+78,24,'#80d8c8');else if(RH-y-h>110){txt(TAG,RW/2,y+h+30,34,'#80d8c8');txt('Play free at '+URLT,RW/2,y+h+84,18)}else txt(TAG,RW/2,hy+76,24,'#80d8c8');
 }
+function noRec(){if(mode==='play')pause();$('vt').textContent='Record on the live game';$('vn').textContent=framed?'This copy can\u2019t save videos. The live game can.':'This browser can\u2019t record. Open the live game in Safari or Chrome.';$('vv').hidden=true;for(const i of['vs','vd','vcap'])$(i).hidden=true;$('vl').hidden=false;$('vp').hidden=false}
 function waitClip(){$('vt').textContent='Making your video';$('vn').textContent='Adding your score at the end.';$('vv').style.visibility='hidden';for(const i of['vs','vd','vcap'])$(i).hidden=true;$('vp').hidden=false}
 const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function openClip(){if(!clip)return;const sh=!!navigator.canShare?.({files:[clip.f]});$('vt').textContent='Your video';$('vv').style.visibility='';if($('vv').src!==clip.url)$('vv').src=clip.url;
@@ -274,8 +275,12 @@ $('vd').onclick=()=>{const a=document.createElement('a');a.href=clip.url;a.downl
 $('vcap').onclick=()=>{const c=`I scored ${clip.score.toLocaleString()} in Saucer Holler! Can you beat me? Play free at ${URLT}/saucerholler Follow ${TAG} #SaucerHoller #RetroGaming #ThisAIJourney`;navigator.clipboard?.writeText(c).then(()=>$('vn').textContent='Caption copied. Paste it into your post.').catch(()=>$('vn').textContent=c)};
 $('vx').onclick=()=>{$('vv').pause();$('vp').hidden=true;if(rec)rec.open=false};
 $('vidb').onclick=openClip;
-$('recb').onclick=()=>{wake();if(rec)finish(true);else{if(mode!=='pause'&&mode!=='clear')mode='title';$('go').click();begin()}};
-$('hrec').onclick=()=>{wake();if(rec){if(!rec.ending){pause();finish(true)}}else begin()};
+$('recb').onclick=()=>{wake();if(!canRec)return noRec();if(rec)finish(true);else{if(mode!=='pause'&&mode!=='clear')mode='title';$('go').click();begin()}};
+$('hrec').onclick=()=>{wake();if(!canRec)return noRec();if(rec){if(!rec.ending){pause();finish(true)}}else begin()};
+
+// a saved copy checks for a newer release when it opens, and moves to it once
+const VER='20261224-122045';
+if(!framed&&location.hostname.endsWith('github.io'))fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[\w-]{4,24}$/.test(v)&&v!==VER&&mode==='title'&&!location.search.includes(v))location.replace('?v='+v)}).catch(()=>{});
 
 /* ---------- render ---------- */
 const at=(x,y,s,f)=>{g.save();g.translate(x,y);g.scale(s,s);f(g);g.restore()};
