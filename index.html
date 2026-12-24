@@ -93,6 +93,11 @@ h1{margin:0;font-size:clamp(28px,min(5.9vw,11vh),96px);font-weight:600;letter-sp
 .page button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:20px;text-align:center;padding:4px;transition:background .2s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .page button.on{background:var(--pick)}
 .page img{width:var(--ic);height:var(--ic);border-radius:23%;display:block;flex:none}
+.ic{position:relative;display:block;flex:none;width:var(--ic);height:var(--ic)}
+.page .tag{position:absolute;right:calc(var(--ic)*-.2);bottom:calc(var(--ic)*-.1);width:calc(var(--ic)*.6);height:calc(var(--ic)*.6);border-radius:0;filter:drop-shadow(0 1px 2px #0005)}
+.cards .page .tag{right:calc(var(--ic)*-.06)}
+.page .on .tag{animation:pop .45s}
+@keyframes pop{40%{transform:scale(1.25) rotate(-12deg)}70%{transform:scale(.95) rotate(6deg)}}
 .page b{display:block;font-weight:500;font-size:var(--fs);letter-spacing:-.015em;line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .page span{max-width:100%}
 .page small{display:none;color:var(--soft);font-size:15px;line-height:1.3;margin-top:2px}
@@ -104,19 +109,19 @@ h1{margin:0;font-size:clamp(28px,min(5.9vw,11vh),96px);font-weight:600;letter-sp
 #dots button::before{content:"";width:9px;height:9px;border-radius:9px;background:var(--soft);opacity:.4}#dots [aria-current=true]::before{opacity:1;background:var(--ink)}
 </style>
 <nav class="dock" aria-label="Apps">
- <!-- To add an app: copy one line, and put name.webp (screenshot) and name-icon.webp in img/. The page sizes itself. -->
+ <!-- To add an app: copy one line, use tag-free.svg or tag-paid.svg for its sticker, and put name.webp (screenshot) and name-icon.webp in img/. The page sizes itself. -->
  <div id="apps">
-<button type="button" data-app="zaba" data-c="#0b6f73" data-url="https://zabatrivia.com/" aria-pressed="false"><img src="img/zaba-icon.webp" alt=""><span><b>Zaba Trivia</b><small>Trivia for 1 to 6 players</small></span></button>
-<button type="button" data-app="didjasee" data-c="#3b691b" data-url="https://thisaijourney.github.io/didjasee/" aria-pressed="false"><img src="img/didjasee-icon.webp" alt=""><span><b>Didja See?</b><small>Study a photo, then recall it</small></span></button>
-<button type="button" data-app="bingo" data-c="#235f78" data-url="https://thisaijourney.github.io/bingo/" aria-pressed="false"><img src="img/bingo-icon.webp?v=2" alt=""><span><b>BingoMobile</b><small>Play a card or call the numbers</small></span></button>
-<button type="button" data-app="rowdydice" data-c="#a03c0c" data-url="https://thisaijourney.github.io/rowdydice/" aria-pressed="false"><img src="img/rowdydice-icon.webp?v=2" alt=""><span><b>Rowdy Dice</b><small>Roll, claim and line up chips</small></span></button>
-<button type="button" data-app="couchball" data-c="#a3202c" data-url="https://thisaijourney.github.io/couchball/" aria-pressed="false"><img src="img/couchball-icon.webp" alt=""><span><b>CouchBall</b><small>Football night by dice roll</small></span></button>
-<button type="button" data-app="twinzies" data-c="#a3124a" data-url="https://thisaijourney.github.io/twinzies/" aria-pressed="false"><img src="img/twinzies-icon.webp" alt=""><span><b>Twinzies</b><small>Flip cards and find the pairs</small></span></button>
-<button type="button" data-app="tenfold" data-c="#1b4a9c" data-url="https://thisaijourney.github.io/tenfold/" aria-pressed="false"><img src="img/tenfold-icon.webp" alt=""><span><b>Tenfold</b><small>Ten dice, five rolls, one high score</small></span></button>
-<button type="button" data-app="smudge" data-c="#a8446f" data-url="https://thisaijourney.github.io/smudge/" aria-pressed="false"><img src="img/smudge-icon.webp" alt=""><span><b>Smudge</b><small>Chomp the line, outrun the gator</small></span></button>
-<button type="button" data-app="doodlepop" data-c="#5f4ab8" data-url="https://thisaijourney.github.io/doodlepop/" aria-pressed="false"><img src="img/doodlepop-icon.webp" alt=""><span><b>DoodlePop</b><small>Drawing and sounds for kids</small></span></button>
-<button type="button" data-app="glowreel" data-c="#343a4d" data-url="https://glowreel.app/" aria-pressed="false"><img src="img/glowreel-icon.webp" alt=""><span><b>GlowReel</b><small>Neon drawing to video, for iPad</small></span></button>
-<button type="button" data-app="storyfox" data-c="#a84d17" data-url="https://thisaijourney.github.io/storyfox/" aria-pressed="false"><img src="img/storyfox-icon.webp" alt=""><span><b>StoryFox</b><small>Storyboards into AI video prompts</small></span></button>
+<button type="button" data-app="zaba" data-c="#0b6f73" data-url="https://zabatrivia.com/" aria-pressed="false"><i class="ic"><img src="img/zaba-icon.webp" alt=""><img class="tag" src="img/tag-free.svg" alt="Free: "></i><span><b>Zaba Trivia</b><small>Trivia for 1 to 6 players</small></span></button>
+<button type="button" data-app="didjasee" data-c="#3b691b" data-url="https://thisaijourney.github.io/didjasee/" aria-pressed="false"><i class="ic"><img src="img/didjasee-icon.webp" alt=""><img class="tag" src="img/tag-free.svg" alt="Free: "></i><span><b>Didja See?</b><small>Study a photo, then recall it</small></span></button>
+<button type="button" data-app="bingo" data-c="#235f78" data-url="https://thisaijourney.github.io/bingo/" aria-pressed="false"><i class="ic"><img src="img/bingo-icon.webp?v=2" alt=""><img class="tag" src="img/tag-free.svg" alt="Free: "></i><span><b>BingoMobile</b><small>Play a card or call the numbers</small></span></button>
+<button type="button" data-app="rowdydice" data-c="#a03c0c" data-url="https://thisaijourney.github.io/rowdydice/" aria-pressed="false"><i class="ic"><img src="img/rowdydice-icon.webp?v=2" alt=""><img class="tag" src="img/tag-free.svg" alt="Free: "></i><span><b>Rowdy Dice</b><small>Roll, claim and line up chips</small></span></button>
+<button type="button" data-app="couchball" data-c="#a3202c" data-url="https://thisaijourney.github.io/couchball/" aria-pressed="false"><i class="ic"><img src="img/couchball-icon.webp" alt=""><img class="tag" src="img/tag-free.svg" alt="Free: "></i><span><b>CouchBall</b><small>Football night by dice roll</small></span></button>
+<button type="button" data-app="twinzies" data-c="#a3124a" data-url="https://thisaijourney.github.io/twinzies/" aria-pressed="false"><i class="ic"><img src="img/twinzies-icon.webp" alt=""><img class="tag" src="img/tag-free.svg" alt="Free: "></i><span><b>Twinzies</b><small>Flip cards and find the pairs</small></span></button>
+<button type="button" data-app="tenfold" data-c="#1b4a9c" data-url="https://thisaijourney.github.io/tenfold/" aria-pressed="false"><i class="ic"><img src="img/tenfold-icon.webp" alt=""><img class="tag" src="img/tag-free.svg" alt="Free: "></i><span><b>Tenfold</b><small>Ten dice, five rolls, one high score</small></span></button>
+<button type="button" data-app="smudge" data-c="#a8446f" data-url="https://thisaijourney.github.io/smudge/" aria-pressed="false"><i class="ic"><img src="img/smudge-icon.webp" alt=""><img class="tag" src="img/tag-free.svg" alt="Free: "></i><span><b>Smudge</b><small>Chomp the line, outrun the gator</small></span></button>
+<button type="button" data-app="doodlepop" data-c="#5f4ab8" data-url="https://thisaijourney.github.io/doodlepop/" aria-pressed="false"><i class="ic"><img src="img/doodlepop-icon.webp" alt=""><img class="tag" src="img/tag-free.svg" alt="Free: "></i><span><b>DoodlePop</b><small>Drawing and sounds for kids</small></span></button>
+<button type="button" data-app="glowreel" data-c="#343a4d" data-url="https://glowreel.app/" aria-pressed="false"><i class="ic"><img src="img/glowreel-icon.webp" alt=""><img class="tag" src="img/tag-paid.svg" alt="Paid: "></i><span><b>GlowReel</b><small>Neon drawing to video, for iPad</small></span></button>
+<button type="button" data-app="storyfox" data-c="#a84d17" data-url="https://thisaijourney.github.io/storyfox/" aria-pressed="false"><i class="ic"><img src="img/storyfox-icon.webp" alt=""><img class="tag" src="img/tag-free.svg" alt="Free: "></i><span><b>StoryFox</b><small>Storyboards into AI video prompts</small></span></button>
  </div>
  <div id="dots"></div>
 </nav>
