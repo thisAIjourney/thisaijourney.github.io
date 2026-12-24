@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tenfold</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="description" content="Ten dice, five rolls. Save high dice or chase a match, and mind the red one.">
+<meta name="theme-color" content="#1b4a9c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tenfold">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="canonical" href="https://thisaijourney.github.io/tenfold/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thisaijourney.github.io/tenfold/">
+<meta property="og:title" content="Tenfold">
+<meta property="og:description" content="Ten dice, five rolls. Save high dice or chase a match, and mind the red one.">
+<meta property="og:image" content="https://thisaijourney.github.io/tenfold/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="Tenfold is a one-player dice game. Roll ten dice up to five times, tap the ones to save after each roll, and score the dots plus a bonus for matching dice. One gold die counts triple and one red die costs 15 points each time it lands on a 1. A winners board keeps the ten highest games. Bright blue table, tumbling 3D dice; a push-your-luck game a little like Yahtzee.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+/* One palette in both themes: blue table, white dice, gold and red = special dice, coral = roll */
+:root{color-scheme:dark;--bg:#1b4a9c;--deep:#12357a;--deeper:#0c2659;--ink:#fff;--soft:#cfdefa;--save:#ffd24a;--go:#ff7c59;--dark:#1a1530}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Rubik,"Trebuchet MS",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;background:none;padding:0}
+h1,h2,p{margin:0}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.view{position:absolute;inset:0;display:none;max-width:1240px;margin:auto;padding:12px 16px 16px}
+body[data-v=home] #home,body[data-v=play] #play,body[data-v=board] #board{display:flex}
+.big{min-height:56px;border-radius:16px;background:var(--go);color:var(--dark);font-weight:700;font-size:20px;padding:8px 24px;box-shadow:0 5px 0 #b9452a}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #b9452a}
+.big:disabled{opacity:.55;cursor:default}
+.plain{min-height:48px;border-radius:14px;background:var(--deep);font-weight:500;padding:8px 18px}
+.cube{position:absolute;inset:0;transform-style:preserve-3d}
+.cube,.cube *{pointer-events:none}
+.face{position:absolute;inset:0;border-radius:16%;background:#fff;overflow:hidden}
+.face svg{display:block;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-v="home">
+
+<style>
+#home{flex-direction:column;align-items:center;justify-content:space-between;gap:10px;text-align:center}
+#home a{color:var(--soft);min-height:44px;display:inline-flex;align-items:center;align-self:flex-start}
+#home h1{font-size:clamp(48px,15vmin,104px);line-height:1;font-weight:900}
+#home .how{max-width:34ch;font-size:17px;color:var(--soft);margin:8px auto 0}
+#pile{flex:1;width:100%;max-width:720px;container-type:size;position:relative;min-height:90px}
+#pile i{position:absolute;width:var(--s);height:var(--s);--s:min(27cqw,35cqh);left:calc(var(--x)*1cqw - var(--s)/2);top:calc(var(--y)*1cqh - var(--s)/2)}
+#pile i::before{content:"";position:absolute;inset:62% -22% -34% -12%;border-radius:50%;background:var(--deep)}
+.redp circle{fill:#fff}
+#menu{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%;max-width:520px}
+#menu .big{flex:1 1 100%}#menu .plain{flex:1}
+@media (max-height:480px){#home{gap:4px;padding-block:4px 10px}#home h1{font-size:40px}#home .how{max-width:none;margin:0 auto;font-size:15px}#pile{min-height:70px}#menu{flex-wrap:nowrap;max-width:640px}#menu .big{flex:1}}
+</style>
+<main id="home" class="view">
+  <a href="https://thisaijourney.github.io/">Back to This AI Journey</a>
+  <div><h1>Tenfold</h1><p class="how">Ten dice, five rolls. Save high dice or chase a match. Gold counts triple. Red costs 15 each time it lands on a 1.</p></div>
+  <div id="pile" aria-hidden="true"></div>
+  <div id="menu">
+    <button class="big" id="start">Play</button>
+    <button class="plain" id="fresh" hidden>New game</button>
+    <button class="plain" id="toBoard">Winners board</button>
+  </div>
+</main>
+
+<style>
+#play{display:none;grid-template:"top" auto "info" auto "shelf" auto "match" auto "tray" minmax(0,1fr) "act" auto/minmax(0,1fr);gap:10px}
+body[data-v=play] #play{display:grid}
+#top{grid-area:top;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#top .plain{min-height:44px;padding:6px 16px}
+#beat{flex:1;display:flex;justify-content:center}
+#sign{position:relative;display:flex;align-items:center;gap:8px;background:#ffd24a;color:var(--dark);border-radius:18px;padding:9px 16px 9px 12px;border:3px solid #d9442b;box-shadow:0 5px 0 #8f2817;transform:rotate(-2deg);white-space:nowrap}
+#sign::before,#sign::after{content:"";position:absolute;inset:-5px;border:6px dotted #fff;border-radius:20px;animation:bulb 1.2s steps(1) infinite;pointer-events:none}
+#sign::after{border-color:#ff7c59;animation-delay:-.6s}
+@keyframes bulb{0%{opacity:1}50%{opacity:0}}
+#sign svg{width:40px;height:40px;flex:none}
+#sign p{line-height:1}
+#sign span{display:block;font-size:14px;font-weight:700}
+#sign b{display:block;font-size:36px;line-height:.95;font-weight:900}
+#sign.none b{font-size:20px;line-height:1.2}
+#sign.won{background:#fff;animation:party .7s ease-in-out 3}
+@keyframes party{0%,100%{transform:rotate(-2deg) scale(1)}25%{transform:rotate(-7deg) scale(1.12)}75%{transform:rotate(6deg) scale(1.12)}}
+#snd{width:48px;padding:0!important;display:grid;place-items:center}#snd svg{width:24px;height:24px}
+@media (max-height:480px){#sign{padding:3px 14px 3px 10px}#sign svg{width:32px;height:32px}#sign b{font-size:26px}}
+#info{grid-area:info;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#pts{font-size:clamp(48px,11vmin,88px);line-height:.95;font-weight:900;color:var(--save);font-variant-numeric:tabular-nums}
+#info small{font-size:15px;color:var(--soft);display:block}
+#rolls{display:flex;gap:6px;margin-top:6px}
+#rolls b{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--deep);color:var(--soft);font-size:15px}
+#rolls b.on{background:#fff;color:var(--deeper)}
+#shelf{grid-area:shelf;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;background:var(--deep);border-radius:16px;padding:8px}
+.slot{aspect-ratio:1;border-radius:18%;background:var(--deeper);position:relative}
+#tray{grid-area:tray;position:relative;container-type:size;background:var(--deep);border-radius:24px;box-shadow:inset 0 8px 0 var(--deeper)}
+.spot{position:absolute;--s:min(20cqw,23cqh);width:var(--s);height:var(--s);left:calc(var(--x)*1% - var(--s)/2);top:calc(var(--y)*1% - var(--s)/2)}
+.die{position:absolute;inset:0;width:100%;height:100%;perspective:600px;container-type:size;border-radius:16%}
+.die::before{content:"";position:absolute;inset:8% -7% -9% 5%;border-radius:18%;background:var(--deeper)}
+.die .cube{transition:transform .85s cubic-bezier(.2,.75,.3,1)}
+.die .face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.slot .die{perspective:none}.slot .die::before{display:none}
+.gold .face,.mini .g{background:#ffc21f!important}.red .face,.mini .r{background:#e2412c!important}
+.red circle,.mini .r circle{fill:#fff}
+#match{grid-area:match}
+#match p{font-size:15px;color:var(--soft);margin-bottom:4px}
+#steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#steps span{background:var(--deep);border-radius:10px;text-align:center;padding:4px 0;line-height:1.1;font-size:13px;color:var(--soft)}
+#steps b{display:block;font-size:17px;font-weight:700;color:#fff}
+#steps .hit{background:#7fe0c4;color:var(--dark)}#steps .hit b{color:inherit}
+#pop{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;background:#e2412c;color:#fff;border-radius:18px;padding:12px 22px;font-size:28px;font-weight:900;line-height:1.1;text-align:center;opacity:0;pointer-events:none;z-index:3;box-shadow:0 6px 0 #8f2817}
+.slot .die.locked{cursor:default}
+#key{position:absolute;inset:auto 8px 7px;z-index:2;justify-content:center;gap:16px;margin:0;font-size:15px;font-weight:500;pointer-events:none;white-space:nowrap}
+#key span{display:flex;align-items:center;gap:6px}#key svg{width:22px;height:22px;border-radius:5px;flex:none}
+#go{grid-area:act;margin-bottom:5px;min-height:64px}
+#go span{display:block;font-size:15px;font-weight:500}
+@media (min-aspect-ratio:1/1){
+ #play{grid-template:"top top" auto "info tray" auto "shelf tray" auto "match tray" auto ". tray" minmax(0,1fr) "act tray" auto/minmax(0,2fr) minmax(0,3fr);gap:10px 20px}
+ #shelf{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .spot{--s:min(15cqw,27cqh)}
+}
+@media (min-aspect-ratio:1/1) and (max-height:480px){#shelf{grid-template-columns:repeat(10,minmax(0,1fr))}#play{gap:5px 16px;padding-block:6px}#match p{font-size:13px;margin-bottom:2px}#steps span{padding:1px 0}#steps b{font-size:15px}#pts{font-size:36px}#shelf{padding:5px}#go{min-height:54px}}
+</style>
+<main id="play" class="view">
+  <div id="top"><button class="plain" id="toHome">Home</button><div id="beat"><div id="sign">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 10H5c0 9 4 14 10 15M36 10h7c0 9-4 14-10 15" fill="none" stroke="#b9452a" stroke-width="4" stroke-linecap="round"/><path d="M11 5h26v12c0 9-5 15-13 15S11 26 11 17z" fill="#d9442b"/><path d="M29 5h8v12c0 9-5 15-13 15 5-4 5-12 5-27z" fill="#a92f1b"/><path d="M21 31h6v6h-6z" fill="#a92f1b"/><path d="M13 37h22v7H13z" fill="#1a1530"/><path d="M24 9l2.200 4.600 5 .7-3.600 3.500.9 5L24 20.400l-4.500 2.400.9-5-3.600-3.500 5-.7z" fill="#fff"/></svg>
+    <p><span id="beatL"></span><b id="beatN"></b></p></div></div><button class="plain" id="snd" aria-label="Sound" aria-pressed="true"></button></div>
+  <div id="info">
+    <div><small id="ptl">Points saved</small><div id="pts" aria-live="polite">0</div></div>
+    <div><small>Rolls used</small><div id="rolls"></div></div>
+  </div>
+  <div id="shelf" aria-label="Saved dice"></div>
+  <div id="match"><p id="mt"></p><div id="steps"></div></div>
+  <div id="tray" aria-label="Dice to roll"><div id="key" class="mini"></div><div id="pop" role="status"></div></div>
+  <button class="big" id="go"></button>
+</main>
+
+<style>
+#board{flex-direction:column;gap:10px}
+#board h2{font-size:clamp(30px,7vmin,48px);line-height:1.05;font-weight:900}
+#rows{flex:1;min-height:0;list-style:none;margin:0;padding:0;display:grid;grid-template-rows:repeat(10,minmax(0,1fr));gap:4px}
+#rows li{display:flex;align-items:center;gap:12px;background:var(--deep);border-radius:12px;padding:0 14px;overflow:hidden}
+#rows .n{width:1.4em;font-weight:900;font-size:20px;color:var(--soft)}
+#rows .w{flex:1;line-height:1.15}
+#rows .w b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rows time{font-size:13px;color:var(--soft)}
+#rows .p{font-size:26px;font-weight:900;color:var(--save);width:1.5em;text-align:right}
+#rows li.top{background:var(--save);color:var(--dark)}#rows li.top *{color:inherit}
+#rows li.me{outline:3px solid #fff;outline-offset:-3px}
+#rows li.none{background:none;box-shadow:inset 0 0 0 2px var(--deep);color:var(--soft)}
+.mini{display:flex;gap:2px;margin-top:2px}.mini svg{width:14px;height:14px;border-radius:3px;background:#fff}
+#foot{display:flex;gap:10px;flex-wrap:wrap}#foot .big{flex:1;margin-bottom:5px}
+@media (min-aspect-ratio:1/1){#rows{grid-template-rows:repeat(5,minmax(0,1fr));grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+@media (max-height:600px){#rows .mini{display:none}}
+#over{border:0;border-radius:24px;padding:24px;width:min(420px,calc(100vw - 32px));background:#fff;color:var(--dark);text-align:center}
+#over::backdrop{background:rgb(8 22 56/.72)}
+#over h2{font-size:26px;line-height:1.15;font-weight:900}
+#final{font-size:104px;line-height:1;font-weight:900;color:#1b4a9c}
+#sums{display:flex;justify-content:center;gap:6px;margin:10px 0 4px}
+#sums span{flex:1;background:#e6edfb;border-radius:10px;padding:6px 2px;font-size:13px;line-height:1.15}#sums b{display:block;font-size:20px;font-weight:700}
+#sums .bad{background:#e2412c;color:#fff}
+#over label{display:block;text-align:left;font-weight:500;margin-top:14px}
+#name{width:100%;min-height:48px;margin-top:4px;font-size:18px;border:2px solid #1b4a9c;border-radius:12px;padding:6px 12px;background:#fff}
+#over .big{width:100%;margin-top:16px}#over .plain{width:100%;margin-top:14px;color:#fff}
+#over :focus-visible{outline-color:#1b4a9c}
+@media (max-height:480px){#over{padding:6px 20px}#over h2{font-size:20px}#final{font-size:40px}#over label{margin-top:4px}#sums{margin:4px 0 0}#sums span{padding:2px}#sums b{font-size:16px}#note:empty{display:none}#name{min-height:44px}#over .big{margin-top:10px;min-height:48px}#over .plain{margin-top:9px;min-height:44px}}
+</style>
+<main id="board" class="view">
+  <h2>Winners board</h2>
+  <ol id="rows"></ol>
+  <div id="foot"><button class="plain" id="bHome">Home</button><button class="plain" id="clear">Clear</button><button class="big" id="bPlay">Play</button></div>
+</main>
+<dialog id="over" aria-labelledby="verdict">
+  <h2 id="verdict"></h2><div id="final"></div><div id="sums"></div><p id="note"></p>
+  <label id="nameBox">Your name<input id="name" maxlength="14" autocomplete="off"></label>
+  <button class="big" id="again">Play again</button>
+  <button class="plain" id="oBoard">Winners board</button>
+</dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), N=10, ROLLS=5, KEY='tenfold.v2';
+const DOT={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const pips=v=>`<svg viewBox="0 0 100 100" aria-hidden="true">${DOT[v].map(p=>`<circle cx="${25+p%3*25}" cy="${25+(p/3|0)*25}" r="10" fill="#1a1530"/>`).join('')}</svg>`;
+const FACE={1:'',2:'rotateY(90deg)',3:'rotateX(90deg)',4:'rotateX(-90deg)',5:'rotateY(-90deg)',6:'rotateY(180deg)'};
+const TURN={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]};
+const cube=(half,tint={})=>[1,2,3,4,5,6].map(v=>`<span class="face" style="transform:${FACE[v]} translateZ(${half});${tint[v]?'background:'+tint[v]:''}">${pips(v)}</span>`).join('');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- storage: this browser, plus the player's private Claude storage when available ---------- */
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
+/* v2 scoring has its own board; the original dots-only scores stay untouched under tenfold.v1 */
+const old=(()=>{try{return JSON.parse(localStorage.getItem('tenfold.v1'))||{}}catch{return{}}})();
+let S=Object.assign({ver:2,rows:[],cleared:0,name:old.name||'',sound:old.sound??true,game:null},load());
+let cloud=null,pending=false,timer=0;
+const rank=r=>r.slice().sort((a,b)=>b.score-a.score||a.t-b.t).slice(0,10);
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+function push(){clearTimeout(timer);timer=setTimeout(async()=>{
+  if(!cloud)return; if(pending)return push(); pending=true;
+  try{await cloud.set({rows:S.rows,cleared:S.cleared})}catch{} pending=false},700)}
+const saveBoard=()=>{S.rows=rank(S.rows);keep();push()};
+async function connect(){try{
+  if(!window.claude?.use)return;
+  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]); if(!db||!user)return;
+  const id=await user.id(); if(!id)return;
+  const doc=db.doc('data/users/'+id+'/board2'), snap=await doc.get();
+  if(snap.metadata?.fromCache)return;
+  const far=snap.exists?snap.data():{rows:[],cleared:0};
+  S.cleared=Math.max(S.cleared,far.cleared||0);
+  const by={}; for(const r of [...(far.rows||[]),...S.rows]) if(r.t>S.cleared&&!(by[r.id]?.u>r.u)) by[r.id]=r;
+  S.rows=rank(Object.values(by)); keep(); cloud=doc;
+  if(JSON.stringify(S.rows)!==JSON.stringify(far.rows||[]))push();
+  drawBoard(); drawHome(); drawBeat();
+}catch{}}
+
+/* ---------- sound ---------- */
+let ac=null;
+function tick(at,f,vol,len=.05){if(!S.sound)return;try{
+  ac??=new (window.AudioContext||window.webkitAudioContext)(); ac.resume?.();
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
+  o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.5,t+len);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}catch{}}
+const rattle=n=>{for(let i=0;i<n*2+4;i++)tick(Math.random()*.7,250+Math.random()*500,.16)};
+const cheer=k=>[523,659,784,1047].slice(0,k).forEach((f,i)=>tick(i*.13,f*1.4,.2,.3));
+
+/* ---------- game ---------- */
+let G=S.game, busy=false, lastId=null, view='home';
+const BONUS={5:10,6:20,7:35,8:50,9:75,10:100}, BUST=15;
+function newGame(){
+  const g=Math.floor(Math.random()*N), r=(g+1+Math.floor(Math.random()*(N-1)))%N;
+  return {roll:0,count:0,busts:0,dice:Array.from({length:N},(_,i)=>({v:i%6+1,order:0,locked:false,k:i===g?'g':i===r?'r':''}))};
+}
+/* dots + gold die twice more + bonus for the biggest matching set - 15 per red bust */
+function tally(a){
+  const by=[0,0,0,0,0,0,0]; a.forEach(d=>by[d.v]++);
+  const n=Math.max(...by), f=by.lastIndexOf(n), dots=sum(a), gold=2*(a.find(d=>d.k==='g')?.v||0),
+    match=BONUS[n]||0, red=BUST*(G.busts-(hide?1:0));
+  return {n,f,dots,gold,match,red,total:dots+gold+match-red};
+}
+let hide=false;
+const loose=()=>G.dice.filter(d=>!d.order), saved=()=>G.dice.filter(d=>d.order).sort((a,b)=>a.order-b.order);
+const sum=a=>a.reduce((s,d)=>s+d.v,0);
+const active=()=>G&&G.roll>0&&!G.done;
+
+const slots=[],spots=[],dies=[],spin=[];
+$('shelf').innerHTML='<div class="slot"></div>'.repeat(N); slots.push(...$('shelf').children);
+for(let i=0;i<N;i++){
+  const s=document.createElement('div');s.className='spot';$('tray').append(s);spots.push(s);
+  const b=document.createElement('button');b.className='die';b.innerHTML=`<span class="cube">${cube('50cqw')}</span>`;
+  b.onclick=()=>toggle(i);dies.push(b);spin.push([0,0]);
+}
+const wide=matchMedia('(min-aspect-ratio:1/1)');
+$('key').innerHTML=`<span>${pips(6).replace('<svg','<svg class="g"')}Gold counts triple</span><span>${pips(1).replace('<svg','<svg class="r"')}Red 1 loses ${BUST}</span>`;
+function layout(){
+  const rows=wide.matches?[5,5]:[3,4,3]; let i=0;
+  rows.forEach((n,r)=>{for(let c=0;c<n;c++,i++){
+    spots[i].style.setProperty('--x',(c+.5)/n*(n===3?84:96)+(n===3?8:2));
+    spots[i].style.setProperty('--y',rows.length===2?[27,69][r]:[16,43,70][r]);
+  }});
+}
+const face=i=>{const [x,y]=TURN[G.dice[i].v];dies[i].firstChild.style.transform=`translateZ(-50cqw) rotateX(${spin[i][0]*360+x}deg) rotateY(${spin[i][1]*360+y}deg)`};
+const tilt=()=>loose().forEach(d=>d.tilt=Math.round(Math.random()*36-18));
+
+function drawBeat(){
+  const top=S.rows[0], mine=G?tally(saved()).total:0, won=!!(top&&G&&G.roll&&!G.done&&mine>top.score);
+  if(G?.done)return;
+  $('beatL').textContent=won?'You beat it!':top?'Score to beat':'No high score';
+  $('beatN').textContent=won?mine:top?top.score:'Set one!';
+  const was=$('sign').classList.contains('won');
+  $('sign').className=won?'won':top?'':'none';
+  if(won&&!was)cheer(4);
+}
+function draw(glide){
+  const from=glide&&!still?dies.map(d=>d.getBoundingClientRect()):null, order=saved();
+  G.dice.forEach((d,i)=>{
+    const home=d.order?slots[order.indexOf(d)]:spots[i], el=dies[i];
+    if(el.parentNode!==home)home.append(el);
+    el.style.transform=d.order?'':`rotate(${d.tilt||0}deg)`;
+    el.classList.toggle('locked',d.locked); el.classList.toggle('gold',d.k==='g'); el.classList.toggle('red',d.k==='r');
+    el.disabled=busy||d.locked||G.roll===0||!!G.done;
+    el.setAttribute('aria-label',G.roll?`${d.k==='g'?'Gold ':d.k==='r'?'Red ':''}${d.v}, ${d.locked?'locked in':d.order?'saved, tap to put back':'tap to save'}`:'Die, not rolled yet');
+    face(i);
+  });
+  if(from)dies.forEach((el,i)=>{
+    const a=from[i],b=el.getBoundingClientRect(); if(!a.width||!b.width)return;
+    const x=a.x+a.width/2-b.x-b.width/2,y=a.y+a.height/2-b.y-b.height/2;
+    if(Math.abs(x)+Math.abs(y)>2)el.animate([{transform:`translate(${x}px,${y}px) scale(${a.width/b.width})`},{transform:el.style.transform||'none'}],{duration:260,easing:'ease-out'});
+  });
+  const left=loose().length, rl=ROLLS-G.roll;
+  drawBeat();
+  const T=tally(saved());
+  $('pts').textContent=T.total; $('ptl').textContent=T.red?`Points, red \u2212${T.red}`:'Points saved';
+  $('mt').textContent=T.n>1?`Match bonus: ${['','','two','three','four','five','six','seven','eight','nine','ten'][T.n]} ${T.f}s saved`:'Match bonus: save the same number';
+  $('steps').innerHTML=Object.entries(BONUS).map(([n,p])=>`<span class="${T.n>=n?'hit':''}">${n} alike<b>+${p}</b></span>`).join('');
+  $('rolls').innerHTML=Array.from({length:ROLLS},(_,i)=>`<b class="${i<G.roll?'on':''}">${i+1}</b>`).join('');
+  $('go').disabled=busy||!!G.done;
+  $('go').innerHTML=G.roll===0?'Roll all 10 dice':left===0?`Finish with ${T.total} points`:
+    `Roll ${left} ${left===1?'die':'dice'}<span>${rl===1?'Last roll':rl+' rolls left'}${busy?'':', tap dice to save first'}</span>`;
+  if(G.roll>=ROLLS)$('go').textContent='Adding it up';
+}
+function toggle(i){
+  const d=G.dice[i]; if(busy||d.locked||!G.roll||G.done)return;
+  d.order=d.order?0:++G.count; tick(0,d.order?700:380,.2,.08);
+  store(); draw(true); dies[i].focus({preventScroll:true});
+}
+const store=()=>{S.game=active()?G:null;keep()};
+const wait=ms=>new Promise(r=>setTimeout(r,still?ms/4:ms));
+async function roll(){
+  if(busy||G.done)return;
+  if(!loose().length)return finish();
+  busy=true; const g=G;
+  saved().forEach(d=>d.locked=true);
+  G.dice.forEach((d,i)=>{if(!d.order){d.v=1+Math.floor(Math.random()*6);spin[i][0]+=Math.random()<.5?1:2;spin[i][1]+=Math.random()<.5?1:-1}});
+  const bust=G.dice.some(d=>d.k==='r'&&!d.order&&d.v===1); if(bust)G.busts++; hide=bust;
+  tilt(); G.roll++; store(); rattle(loose().length); draw();
+  await wait(900); hide=false; if(G!==g)return;
+  if(bust){
+    $('pop').innerHTML='Red bust!<br>\u2212'+BUST; [300,220,150].forEach((f,i)=>tick(i*.14,f,.3,.25)); draw();
+    $('pop').animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1.1)',offset:.15},{opacity:1,transform:'scale(1)',offset:.75},{opacity:0,transform:'scale(1)'}],{duration:1500});
+    if(!still)$('tray').animate([0,-9,9,-6,6,0].map(x=>({transform:`translateX(${x}px)`})),{duration:380});
+    if(G.roll>=ROLLS)await wait(1100); if(G!==g)return;
+  }
+  busy=false;
+  if(G.roll>=ROLLS)await finish(); else draw();
+}
+async function finish(){
+  busy=true; const g=G; draw(); await wait(500); if(G!==g)return;
+  G.dice.forEach(d=>{if(!d.order)d.order=++G.count;d.locked=true});
+  G.done=true; draw(true);
+  const T=tally(G.dice), score=T.total, id=Date.now().toString(36)+Math.random().toString(36).slice(2,6), now=Date.now();
+  S.rows.push({id,t:now,u:now,name:S.name||'Player',score,red:T.red,dice:saved().sort((a,b)=>b.v-a.v).map(d=>d.v+d.k)});
+  store(); saveBoard();
+  const place=S.rows.findIndex(r=>r.id===id)+1; lastId=place?id:null;
+  await wait(900); if(G!==g)return; busy=false;
+  $('verdict').textContent=score===172?'Perfect game!':place===1?'New high score!':place?`Number ${place} on the board`:'Game over';
+  $('final').textContent=score;
+  $('sums').innerHTML=[['Dots',T.dots],['Gold','+'+T.gold],['Match','+'+T.match],['Red',T.red?'\u2212'+T.red:'0',T.red?'bad':'']].map(([a,b,c])=>`<span class="${c||''}">${a}<b>${b}</b></span>`).join('');
+  $('note').textContent=place?'':`You need ${S.rows[9].score+1} to make the winners board`;
+  $('nameBox').hidden=!place; $('nameBox').style.display=place?'':'none'; $('name').value=S.name;
+  cheer(place===1?4:place?3:1);
+  if(view==='play'){$('over').showModal();$('again').focus()}
+}
+$('name').oninput=e=>{
+  S.name=e.target.value.trim(); const r=S.rows.find(r=>r.id===lastId);
+  if(r){r.name=S.name||'Player';r.u=Date.now()} saveBoard();
+};
+
+/* ---------- screens ---------- */
+function drawHome(){
+  const on=active(); $('start').textContent=on?`Continue game, roll ${G.roll} of ${ROLLS}`:'Play';
+  $('fresh').hidden=!on; $('toBoard').textContent=S.rows[0]?`Winners board, best ${S.rows[0].score}`:'Winners board';
+}
+function drawBoard(){
+  $('rows').innerHTML=Array.from({length:10},(_,i)=>{const r=S.rows[i];
+    return r?`<li class="${i?'':'top'} ${r.id===lastId?'me':''}"><span class="n">${i+1}</span><div class="w"><b></b><div class="mini">${r.dice.map(v=>pips(parseInt(v)||1).replace('<svg',`<svg class="${v[1]==='g'?'g':v[1]==='r'?'r':''}"`)).join('')}</div></div><time></time><span class="p"></span></li>`
+    :`<li class="none"><span class="n">${i+1}</span><span class="w">${i===0?'Your best game goes here':''}</span></li>`}).join('');
+  S.rows.forEach((r,i)=>{const li=$('rows').children[i];li.querySelector('b').textContent=r.name;li.querySelector('.p').textContent=r.score;
+    li.querySelector('time').textContent=new Date(r.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})});
+  $('clear').hidden=!S.rows.length; $('clear').textContent='Clear'; armed=false;
+  $('bPlay').textContent=active()?'Continue game':'Play';
+}
+let armed=false;
+function show(v){
+  view=v; document.body.dataset.v=v; if($('over').open)$('over').close();
+  if(v==='home')drawHome(); if(v==='board')drawBoard(); if(v==='play')draw();
+}
+function begin(){hide=false;G=newGame();busy=false;lastId=null;tilt();store();show('play')}
+const resume=()=>active()?show('play'):begin();
+$('start').onclick=$('bPlay').onclick=resume;
+$('fresh').onclick=$('again').onclick=begin;
+$('toBoard').onclick=$('oBoard').onclick=()=>show('board');
+$('toHome').onclick=$('bHome').onclick=()=>show('home');
+$('go').onclick=roll;
+$('over').addEventListener('cancel',e=>{e.preventDefault();show('home')});
+$('clear').onclick=()=>{
+  if(!armed){armed=true;$('clear').textContent='Tap again to erase all';return}
+  S.rows=[];S.cleared=Date.now();lastId=null;saveBoard();drawBoard();
+};
+const sndLabel=()=>{$('snd').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="#fff"/>${S.sound?'<path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>':'<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`;$('snd').setAttribute('aria-pressed',S.sound)};
+$('snd').onclick=()=>{S.sound=!S.sound;sndLabel();keep();tick(0,600,.2,.1)};
+wide.addEventListener('change',layout);
+
+$('pile').innerHTML=[[27,34,-24,38,8],[73,32,-30,-40,-10],[50,50,-26,45,0],[19,76,-32,28,-6],[80,76,-22,52,12]]
+  .map(([x,y,a,b,z],i)=>`<i class="${i===4?'redp':''}" style="--x:${x};--y:${y}"><span class="cube" style="transform:rotateZ(${z}deg) rotateX(${a}deg) rotateY(${b}deg)${i===2?' scale3d(1.15,1.15,1.15)':''}">${
+    cube('calc(var(--s)/2)',i===4?{1:'#e2412c',2:'#b02d1b',3:'#f2664f',4:'#8f2817',5:'#b02d1b',6:'#e2412c'}:i===2?{1:'#ffd24a',2:'#e0ab1f',3:'#ffe694',4:'#c99612',5:'#e0ab1f',6:'#ffd24a'}:{1:'#e3ebfa',2:'#b9c9ea',3:'#fff',4:'#9fb3dc',5:'#b9c9ea',6:'#e3ebfa'})}</span></i>`).join('');
+
+function boot(d={}){
+  if(d.S?.ver===2){S=d.S;G=d.G} lastId=d.lastId||null;
+  if(!G||G.done)G=newGame();
+  layout(); sndLabel();
+  if(active()&&G.roll>=ROLLS){show('play');finish()} else show(d.view||'home');
+  connect();
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S,G,view,lastId}));
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body>
+</html>
