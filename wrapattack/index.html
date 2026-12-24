@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wrap Attack</title>
+<meta name="claude:search" content="A bubble wrap popping arcade game with glossy, realistic 3D-lit plastic bubbles. The player taps to pop every bubble before time runs out, building combos and a swipe-to-pop Frenzy across 20 colorful levels that get harder, with tough, steel, ink and hold-to-burst bubbles. Fits one screen on phone, tablet or computer. Also: bubble pop game, fidget popper.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1b0650">
+<meta name="description" content="Pop every bubble before time runs out. A free bubble wrap popping game with 20 colorful levels.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://thisaijourney.github.io/wrapattack/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://thisaijourney.github.io/wrapattack/"><meta property="og:title" content="Wrap Attack"><meta property="og:description" content="Pop every bubble before time runs out. A free bubble wrap popping game with 20 colorful levels.">
+<meta property="og:image" content="https://thisaijourney.github.io/wrapattack/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Wrap Attack">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Modak&family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff;--deep:#1b0650;--pop:#ffe14a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--deep);color:var(--ink);font:600 17px/1.35 "Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;user-select:none;-webkit-user-select:none;position:fixed;inset:0}
+canvas.full{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gl{touch-action:none}#fx{pointer-events:none}
+button,a.btn{font:inherit;color:inherit;border:0;cursor:pointer;text-decoration:none;touch-action:none;-webkit-touch-callout:none}
+a.btn{touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" class="full" aria-label="Bubble wrap play area"></canvas>
+<canvas id="fx" class="full"></canvas>
+
+<style>
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));pointer-events:none}
+#hud .row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;max-width:900px;margin:auto}
+#hud .l{display:flex;align-items:center;gap:10px;line-height:1.05}
+#hud .r{display:flex;justify-content:flex-end;align-items:center;gap:4px}
+#hud button{pointer-events:auto;width:52px;height:52px;border-radius:50%;background:#ffffff26;display:grid;place-items:center;flex:none}
+#hud svg{width:22px;height:22px;fill:#fff}#hud .r svg{fill:#ff4f8b}#hud .r svg.off{fill:#ffffff38}
+#score{font:400 38px/1 Modak,"Baloo 2",sans-serif;text-align:center;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #0006}
+#lvl{font-size:15px;white-space:nowrap}@media(max-width:519px){#lvl .nm{display:none}}#lvl b{display:block;font-size:19px;font-weight:800;white-space:nowrap}
+#time{--h:150;--b:clamp(58px,14.5vh,132px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:7px;max-width:900px;margin:2px auto 0}
+#time .side{display:flex;gap:3px;justify-content:flex-end}#time .side:last-child{flex-direction:row-reverse}
+#time .side i{flex:0 1 calc(var(--b)*.42);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff 0 9%,#fff0 20%),radial-gradient(circle at 68% 78%,hsl(var(--h) 100% 82%/.9),#fff0 38%),radial-gradient(circle at 50% 45%,hsl(var(--h) 100% 58%),hsl(var(--h) 100% 38%));box-shadow:inset 0 0 0 1.5px #ffffff80,0 3px 6px #0007}
+#time .side i.off{background:#0005;box-shadow:inset 0 2px 5px #000a,inset 0 0 0 1.5px #ffffff26;transform:scale(.8)!important}
+#clock{width:var(--b);height:var(--b);border-radius:50%;position:relative;display:grid;place-items:center;background:conic-gradient(#fff calc(var(--q,1)*1turn),#0008 0);box-shadow:0 6px 18px #000a}
+#clock::before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(ellipse 30% 17% at 33% 19%,#fffffff2 0 55%,#fff0),radial-gradient(circle at 70% 82%,hsl(var(--h) 100% 85%/.95),#fff0 40%),radial-gradient(circle at 50% 42%,hsl(var(--h) 100% 56%),hsl(var(--h) 100% 33%));box-shadow:inset 0 0 0 2px #ffffff90,inset 0 -8px 14px #0005}
+#secs{position:relative;font:400 calc(var(--b)*.56)/1 Modak,"Baloo 2",sans-serif;color:#fff;text-shadow:0 0 4px #000a,0 3px 0 #0008;padding-top:.06em}
+#time.wait #clock{animation:bob 1.3s ease-in-out infinite}
+#time.low #clock{animation:beat .5s ease-in-out infinite}
+#time.plus #clock{animation:boing .55s}#time.minus #clock{animation:shk .5s}
+#time.plus #secs{color:#eaff5a}#time.minus #secs{color:#ff9aa6}
+@keyframes bob{50%{transform:translateY(3px) scale(1.04)}}
+@keyframes beat{40%{transform:scale(1.2)}}
+@keyframes boing{25%{transform:scale(1.38) rotate(-7deg)}55%{transform:scale(.93) rotate(4deg)}80%{transform:scale(1.07)}}
+@keyframes shk{15%,55%{transform:translateX(-9px) rotate(-7deg)}35%,75%{transform:translateX(9px) rotate(7deg)}}
+#edge{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#ff002b00 56%,#ff0033b8 115%)}
+#edge.on{animation:edge .5s ease-in-out infinite;opacity:.5}@keyframes edge{40%{opacity:1}}
+#foot{position:absolute;left:0;right:0;bottom:0;padding:0 max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));pointer-events:none}
+#fz{height:26px;border-radius:14px;background:#0007;max-width:900px;margin:auto;overflow:hidden;position:relative;text-align:center;font-size:14px;line-height:27px;font-weight:800}
+#fz i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#00e0ff,#3d5bff,#c02bff,#ff2bb0,#ff8a00)}
+#fz span{position:relative;text-shadow:0 1px 3px #000}
+</style>
+<div id="edge"></div>
+<div id="hud" hidden>
+  <div class="row">
+    <div class="l"><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.6"/><rect x="14" y="4" width="5" height="16" rx="1.6"/></svg></button><div id="lvl"></div></div>
+    <div id="score">0</div>
+    <div class="r" id="hearts"></div>
+  </div>
+  <div id="time" role="timer"><div class="side"></div><div id="clock"><span id="secs"></span></div><div class="side"></div></div>
+</div>
+<div id="foot" hidden><div id="fz"><i></i><span>Frenzy</span></div></div>
+
+<style>
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(12px + env(safe-area-inset-bottom,0px));text-align:center;pointer-events:none}
+.scr button,.scr a{pointer-events:auto}
+.dim{background:#12033dd1;pointer-events:auto}
+h1{margin:0;pointer-events:none;font:400 64px/1 Modak,"Baloo 2",sans-serif;flex:none}
+h1 img{display:block;width:100vw;aspect-ratio:2.03;object-fit:cover;-webkit-mask:linear-gradient(#0000,#000 9%,#000 88%,#0000);mask:linear-gradient(#0000,#000 9%,#000 88%,#0000)}
+@media(min-aspect-ratio:9/10){h1 img{width:auto;height:min(50vh,46vw);border-radius:26px;border:4px solid #fff;box-shadow:0 12px 34px #000a;-webkit-mask:none;mask:none}}
+@media(max-height:430px){#home{gap:6px}#home .btn{min-height:44px;font-size:16px}h1 img{height:44vh}}
+h2{font:400 clamp(36px,min(11vw,10vh),60px)/1 Modak,"Baloo 2",sans-serif;margin:0;text-shadow:0 3px 0 #0007}
+p{margin:0;max-width:34ch}
+.btn{display:inline-grid;place-items:center;min-height:54px;padding:6px 26px;border-radius:26px;background:#2a0d78;font-weight:800;font-size:18px;box-shadow:inset 0 2px 0 #ffffff40,inset 0 -4px 0 #0005,0 6px 14px #0006}
+.btn:active,.btn.dn{transform:translateY(3px);filter:brightness(1.25)}
+#grid button.dn,#hud button.dn{filter:brightness(1.35)}
+.big{background:linear-gradient(#fff3a0,#ffe14a 40%,#ffb400);color:#3a1200;font-size:26px;min-height:66px;padding:6px 54px;border-radius:34px}
+.rowb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.small{min-height:44px;font-size:16px;padding:4px 18px}
+#best{font-size:19px;font-weight:800;background:#12033db8;border-radius:20px;padding:4px 18px}
+</style>
+<main id="home" class="scr">
+  <h1><img src="banner.jpg" alt="Wrap Attack"></h1>
+  <div id="best" hidden></div>
+  <button id="play" class="btn big">Play</button>
+  <div class="rowb"><button id="bLevels" class="btn">Levels</button><button id="bHow" class="btn">How to play</button><button id="bTop" class="btn">Top scores</button><button id="bSnd" class="btn" aria-pressed="true">Sound on</button></div>
+  <a class="btn small" href="https://thisaijourney.github.io/">Back to This AI Journey</a>
+</main>
+
+<style>
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1.2vh,12px);width:min(100%,560px);height:min(70vh,640px);grid-auto-rows:1fr}
+#grid button{border-radius:16px;position:relative;font:400 clamp(22px,4.4vh,38px)/1 Modak,sans-serif;text-shadow:0 2px 3px #0009;box-shadow:inset 0 3px 2px #ffffff70,inset 0 -5px 6px #0005;padding:0}
+#grid button:disabled{filter:grayscale(.75) brightness(.42);cursor:default}
+#grid svg{display:block;margin:2px auto 0;height:clamp(11px,1.9vh,17px)}
+@media(orientation:landscape){#grid{grid-template-columns:repeat(5,1fr);width:min(100%,820px);height:min(64vh,520px)}}
+#kinds{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(4px,1.1vh,14px) 14px;width:min(100%,720px);text-align:left;font-size:clamp(13px,1.95vh,17px);line-height:1.2}
+#kinds div{display:flex;align-items:center;gap:8px}#kinds canvas{width:clamp(38px,7.4vh,72px);height:clamp(38px,7.4vh,72px);flex:none}#kinds b{display:block;font-weight:800}
+@media(orientation:landscape){#kinds{grid-template-columns:repeat(3,1fr);width:min(100%,900px)}}
+#tops{list-style:none;margin:0;padding:0;width:min(100%,380px)}#tops li{display:flex;justify-content:space-between;align-items:baseline;padding:7px 4px;border-bottom:2px solid #ffffff22}#tops b{font:400 30px/1 Modak,sans-serif}
+#card canvas{width:clamp(84px,17vh,140px);height:clamp(84px,17vh,140px)}
+#card .new{display:flex;flex-direction:column;align-items:center;gap:4px}
+#card .new b{font-size:22px;font-weight:800}
+#stars svg{width:clamp(46px,14vw,74px);margin:0 3px}
+#tally{font-size:19px}#tally b{display:block;font:400 clamp(46px,9vh,72px)/1 Modak,sans-serif;color:var(--pop)}
+</style>
+<section id="levels" class="scr dim" hidden><h2>Pick a level</h2><div id="grid"></div><button class="btn back">Back</button></section>
+<section id="how" class="scr dim" hidden><h2>How to play</h2><p>Pop every bubble before time runs out. Pop fast to fill the Frenzy bar, then swipe to pop everything in reach.</p><div id="kinds"></div><button class="btn back">Got it</button></section>
+<section id="top5" class="scr dim" hidden><h2>Top scores</h2><ol id="tops"></ol><button class="btn back">Back</button></section>
+<section id="card" class="scr dim" hidden></section>
+
+<script id="fs" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 uRes,uC,uGrid,uDir;uniform float uDpr,uRot,uS,uT,uFz,uIcon,uAlpha;
+uniform sampler2D uSt,uPal,uN;uniform vec3 uTab;
+const float H=.8660254;
+vec3 lin(vec3 c){return c*c;}
+vec3 pal(float t){return lin(texture2D(uPal,vec2(clamp(t,.004,.996),.5)).rgb);}
+float box(vec2 p,vec2 b,float s){vec2 q=abs(p)-b;return 1.-smoothstep(-s,s,max(q.x,q.y));}
+// Studio lighting seen in a mirror ball: a paned window up-left, a strip light low-right
+float env(vec2 e){
+  vec2 l=vec2(sin(uT*.35),cos(uT*.27))*.025;
+  vec2 w=e-vec2(-.34,-.40)-l;w=vec2(w.x*.94+w.y*.34,-w.x*.34+w.y*.94);
+  float a=box(w,vec2(.17,.115),.022)*(1.-.75*box(w,vec2(.012,.2),.008));
+  float r=length(e),g=atan(e.y,e.x);
+  a+=.85*(1.-smoothstep(.0,.075,abs(r-.70)))*smoothstep(.62,.25,abs(g-.75));
+  a+=.40*(1.-smoothstep(.0,.05,abs(r-.86)))*smoothstep(.8,.2,abs(g+2.5));
+  a+=.55*box(e-vec2(.30,-.42)-l,vec2(.035,.035),.03);
+  return a;
+}
+float seg(vec2 p,vec2 b){float h=clamp(dot(p,b)/dot(b,b),0.,1.);return length(p-b*h);}
+void main(){
+  vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uDpr;
+  float cr=cos(uRot),sr=sin(uRot);
+  vec2 q=px-uC;q=vec2(cr*q.x+sr*q.y,-sr*q.x+cr*q.y)/uS;
+  vec2 ext=vec2(uGrid.x-.5,(uGrid.y-1.)*H)*.5;
+  vec2 p=q+ext;                       // first bubble at 0,0; spacing 1
+  vec2 half2=ext+.62;
+  vec4 nz=texture2D(uN,q*.055);
+  vec2 ed=abs(q)-half2+(nz.z-.5)*.09;
+  float inside=max(ed.x,ed.y);
+  float aa=1./uS;
+  // table
+  vec2 uv=px/(uRes/uDpr);
+  vec4 tn=texture2D(uN,px*.004);
+  vec3 col=lin(uTab)*(1.25-1.*length(uv-vec2(.3,.2)))*(.92+.16*tn.z);
+  col=max(col,lin(uTab)*.28);
+  float gt=dot(q/half2,uDir)*.5+.5;
+  if(inside>0.){
+    vec2 sd=abs(q-vec2(.13,.2))-half2;
+    float sh=1.-smoothstep(-.25,.5,max(sd.x,sd.y));
+    col*=1.-.72*sh;
+    col+=pal(gt)*.09*(1.-smoothstep(.0,.8,inside)); // coloured light spilling through the plastic
+  }
+  if(inside<aa){
+    // nearest bubble
+    float best=9.;vec2 id=vec2(-1.),dv=vec2(0.);
+    float r0=floor(p.y/H);
+    for(int i=0;i<2;i++){float r=r0+float(i);float o=.5*mod(r,2.);float c=floor(p.x-o+.5);
+      vec2 d=p-vec2(c+o,r*H);float l=dot(d,d);if(l<best){best=l;id=vec2(c,r);dv=d;}}
+    bool ok=id.x>=0.&&id.y>=0.&&id.x<uGrid.x&&id.y<uGrid.y;
+    vec4 st=ok?texture2D(uSt,(id+.5)/uGrid):vec4(0.);
+    float ty=floor(st.r*255./16.+.5),inf=st.g,prs=st.b,dmg=st.a;
+    if(!ok)ty=0.;
+    vec4 rnd=fract(sin(vec4(dot(id,vec2(12.99,78.23)),dot(id,vec2(39.35,11.14)),dot(id,vec2(73.16,52.24)),dot(id,vec2(26.65,94.67)))+1.7)*vec4(4375.5,2375.3,5375.7,3375.1));
+    float R=.468,d=length(dv)/R;vec2 dir=dv/max(length(dv),1e-4);
+    vec4 cr1=texture2D(uN,p*.21+rnd.zw*3.),cr2=texture2D(uN,p*.52+rnd.wz*5.);
+    vec2 film=(cr1.xy-.5)*.34+(cr2.xy-.5)*.12;
+    vec3 base=pal(gt+(nz.z-.5)*.16);
+    vec2 sl=film;float refl=.55,dome=0.,metal=0.,glow=0.;
+    vec3 body=base*(.30+.22*cr1.z),extra=vec3(0.);
+    float alive=ty>.5?1.:0.;
+    if(d<1.&&alive>.5){
+      float k=smoothstep(0.,1.,inf);
+      dome=k;
+      float dd=d;
+      float slope=.40*dd+1.25*pow(dd,7.);
+      slope*=mix(1.,.35,prs);slope-=prs*.55*dd*(1.-dd);
+      vec2 domeS=dir*slope+(rnd.xy-.5)*.27+film*(.62+dmg*1.4)+(cr2.xy-.5)*dmg*.9;
+      // popped: crushed film with radial creases inside the old rim
+      float ring=exp(-pow((d-.86)*9.,2.));
+      vec2 flat2=(cr1.xy-.5)*1.7+(cr2.xy-.5)*1.5+dir*ring*(.9*(cr1.z-.25)+.35);
+      sl=mix(flat2,domeS,k);
+      vec2 rf=sl*.05;
+      vec3 b2=pal(gt+(nz.z-.5)*.16-dot(rf,uDir)*1.2);
+      float lit=dot(normalize(vec3(sl,1.)),normalize(vec3(-.45,-.6,.9)));
+      vec3 alivec=b2*(.42+.62*lit);
+      if(ty>1.5&&ty<2.5){ // tough: second skin
+        float g=exp(-pow((d-.60)*15.,2.));sl+=dir*g*.55*k;
+        alivec=mix(alivec,alivec+vec3(.13),smoothstep(.62,.56,d));alivec*=1.-.35*g;}
+      else if(ty>2.5&&ty<3.5){metal=1.;alivec=vec3(.50,.55,.62);float g=exp(-pow((d-.74)*16.,2.));sl+=dir*g*.5*k;
+        float an=atan(dv.y,dv.x)*6./6.28318;vec2 rv=vec2(cos((floor(an+.5))*6.28318/6.),sin((floor(an+.5))*6.28318/6.))*.80;vec2 bv=dv/R-rv;float bl=length(bv);if(bl<.085)sl+=bv*9.;}
+      else if(ty>3.5&&ty<4.5){ // hold
+        alivec=b2*b2*(.35+.5*lit)+b2*.10;
+        float an=atan(dv.x,-dv.y)/6.28318;an=an<0.?an+1.:an;
+        float rg=smoothstep(.10,.06,abs(d-.60));
+        extra+=vec3(1.)*rg*(.16+.12*sin(uT*4.+rnd.z*9.))+vec3(1.,.95,.6)*rg*step(an,dmg)*1.1+vec3(.5)*smoothstep(.17,.12,d);
+        sl-=(cr2.xy-.5)*dmg*.9+film*dmg*1.5;}
+      else if(ty>4.5&&ty<5.5){ // ink
+        alivec=vec3(.006,.004,.012)+vec3(.10,.0,.02)*pow(d,5.);
+        vec2 m=abs(dv/R);float x=abs(m.x-m.y)*.707;extra+=vec3(1.,.03,.06)*smoothstep(.095,.06,x)*smoothstep(.50,.44,max(m.x,m.y))*.9;}
+      else if(ty>5.5&&ty<6.5){metal=1.;alivec=vec3(1.,.55,.05);extra+=vec3(.35,.18,.0)*(.5+.5*sin(uT*5.+rnd.x*9.));}
+      else if(ty>6.5&&ty<7.5){ // clock
+        alivec=vec3(.82,.93,1.)*(.35+.6*lit);vec2 c=dv/R;
+        float an=atan(c.y,c.x)*12./6.28318;float tk=abs(fract(an+.5)-.5);
+        float ink=smoothstep(.16,.11,tk)*smoothstep(.55,.59,d)*smoothstep(.76,.72,d);
+        float a=uT*1.6;ink=max(ink,smoothstep(.075,.05,seg(c,vec2(sin(a),-cos(a))*.50)));
+        ink=max(ink,smoothstep(.09,.06,seg(c,vec2(sin(a*.083),-cos(a*.083))*.33)));
+        alivec=mix(alivec,vec3(.02,.03,.16),ink);}
+      else if(ty>7.5&&ty<8.5){ // springy pearl
+        float a=d*1.1+atan(dv.y,dv.x)*.3+uT*.25+rnd.x*3.;
+        alivec=(.62+.38*cos(6.28318*(a+vec3(0.,.33,.67))))*(.35+.65*lit);}
+      else if(ty>8.5){alivec=mix(alivec,vec3(1.),.30*smoothstep(.9,.0,d));extra+=vec3(.25)*smoothstep(.12,.0,abs(fract(d*2.-uT*.5)-.5))*(1.-d);}
+      // light gathered on the far side of a clear dome, shade on the near side
+      float side=dot(dir,vec2(.6,.8));
+      if(metal<.5&&(ty<4.5||ty>5.5))alivec*=1.+1.05*smoothstep(.35,.95,d)*side*(.6+.4*rnd.z);
+      vec3 dead=base*(.20+.34*cr1.z*lit);
+      body=mix(dead,alivec,k);extra*=k;metal*=k;
+      if(ty>4.5&&ty<5.5&&k<.5)body*=.35;
+      refl=mix(.62,1.25,k);
+    }
+    // weld line round each bubble and shade between bubbles
+    if(alive>.5){float w=exp(-pow((d-1.02)*17.,2.));w*=1.-smoothstep(1.04,1.12,d);body*=1.-.42*w;
+      float hl=exp(-pow((d-1.0)*22.,2.))*smoothstep(-.1,.9,dot(dir,vec2(.55,.83)));extra+=base*hl*.9*(.35+.65*dome)+vec3(.12)*hl;}
+    vec3 n=normalize(vec3(sl,1.));
+    vec3 r=vec3(2.*n.z*n.xy,2.*n.z*n.z-1.);
+    vec2 e=r.xy/(1.+max(r.z,-.7));
+    float E=env(e)*(d<1.?.7+.6*rnd.w:1.);
+    float fr=.05+.95*pow(1.-n.z,3.);
+    vec3 sky=mix(vec3(.10,.12,.2),vec3(.75,.85,1.),smoothstep(.5,-.8,e.y));
+    if(metal>.0){float hz=smoothstep(-.06,.10,e.y+.10);vec3 m=mix(vec3(1.25),vec3(.16),hz)+.55*smoothstep(.3,.95,e.y);body=mix(body,body*(.25+m),metal);}
+    col=body+extra+sky*fr*.55+vec3(1.)*min(E,1.3)*refl*mix(.9,1.5,metal);
+    if(uFz>0.){float b=fract((px.x+px.y)/260.-uT*1.3);col+=pal(fract(b+gt))*uFz*.55*smoothstep(.35,.0,abs(b-.5));}
+    // cut edge of the film
+    col+=vec3(.5)*smoothstep(-.05,-.01,inside)*(.4+.6*cr1.z);
+    if(uIcon>.5&&length(p)/R>1.03){gl_FragColor=vec4(0.);return;}
+  }
+  if(uIcon>.5&&inside>=aa){gl_FragColor=vec4(0.);return;}
+  col=col*(1.+col*.12)/(1.+col*.22);
+  gl_FragColor=vec4(sqrt(clamp(col,0.,1.)),1.);
+}
+</script>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- colour sets: name, table colour, gradient angle, stops ---------- */
+const SETS=[
+["Neon Rainbow","#2a0a6e",35,"#8dff2a #35f0d8 #3cc4ff #1238ff #7a1cff #d61cf0 #ff35c8"],
+["Sunset Strip","#4a0a3c",100,"#ffe03a #ff9d1c #ff5a2a #ff2a6d #b01cc8 #5a1ce0"],
+["Mermaid Tail","#04304a",20,"#b7ff5a #1cf0a0 #10c8d8 #2a7aff #8a4aff"],
+["Candy Shop","#6a0a50",60,"#ff4fa8 #ff9ad0 #6ae0ff #4a9aff #ffd84a #ff6a4a"],
+["Citrus Squeeze","#0a4a3a",130,"#ffea2a #c8f01c #5ae02a #ffb41c #ff7a1c #ff4a3a"],
+["Hot Lava","#2a0608",90,"#fff04a #ffb01c #ff6a10 #ff2a1c #e00a4a #8a0a6a"],
+["Northern Lights","#081a4a",70,"#2affa0 #1ce8c8 #2aa0ff #5a4aff #c03aff #3affc0"],
+["Grape Soda","#1c0a4a",40,"#ff7af0 #c83aff #8a2aff #4a3aff #2a7aff #a04aff"],
+["Tropical Punch","#0a3a5a",150,"#ff3a7a #ff7a3a #ffd02a #3ae0a0 #1cb8f0 #ff3aa0"],
+["Galaxy Swirl","#060a2c",25,"#3a4aff #8a2aff #ff3ad0 #ff8a4a #3ad0ff #2a3aff"],
+["Peacock","#062a3a",110,"#1cd0c0 #1c8aff #2a3ae0 #18c87a #c8f02a #1cc8e0"],
+["Flamingo Beach","#0a4a6a",80,"#ff5a9a #ff8a8a #ffb87a #ffe08a #5ae8e0 #2ac0ff"],
+["Electric Lime","#1a0a5a",45,"#f0ff2a #a0ff1c #3af04a #1cf0c0 #a03aff #f03aff"],
+["Coral Reef","#042a5a",10,"#ff6a5a #ffa04a #ffe05a #2ae0c0 #2a9aff #ff5a9a"],
+["Fireworks","#0a0a3a",135,"#ff2a4a #ffd02a #2a8aff #ffffff #ff2ac0 #3affe0"],
+["Cotton Candy","#5a1a7a",55,"#ffa0e8 #c8a0ff #8ac8ff #a0fff0 #ffc8f0 #b08aff"],
+["Dragonfruit","#0a4a2a",95,"#ff1c8a #ff4ac8 #ffa0d8 #a0f04a #2ad06a #ff2a9a"],
+["Blue Flame","#0a0830",90,"#e0ffff #6ae8ff #1ca0ff #2a4aff #6a1cff #ff3af0"],
+["Jewel Box","#1a0628",120,"#ff1c4a #ffb01c #1ce06a #1cb0ff #6a2aff #ff2ac8"],
+["Full Spectrum","#14062e",45,"#ff2a4a #ff9a1c #fff02a #2af04a #1cd8ff #3a3aff #c02aff #ff2ac0"]];
+
+/* ---------- bubble kinds ---------- */
+const K={plain:1,tough:2,steel:3,hold:4,ink:5,gold:6,clock:7,spring:8,shy:9};
+const INFO={
+1:["Classic","One tap, one pop."],
+2:["Double skin","Two layers. Tap it twice."],
+3:["Steel","Takes three taps."],
+4:["Pressure","Press and hold until it bursts."],
+5:["Ink","Leave it alone. It costs 5 seconds."],
+6:["Gold","Bursts every bubble around it."],
+7:["Clock","Adds 4 seconds."],
+8:["Pearl","Fills back up once. Pop it again."],
+9:["Breather","Only pops while it's puffed up."]};
+const HP={1:1,2:2,3:3,4:1,5:1,6:1,7:1,8:1,9:1},PTS={1:10,2:25,3:45,4:35,5:0,6:50,7:30,8:20,9:30},WORK={1:1,2:1.7,3:2.4,4:2.3,5:0,6:1,7:1,8:2.1,9:1.6};
+const HOLD=.55;
+/* level at which each twist first shows up */
+const NEW={2:6,3:2,4:7,5:5,6:4,7:8,9:9,11:3};
+const NOTE={10:"The sheet starts to drift.",13:"The sheet starts to turn.",16:"Everything at once, and less time.",20:"The last sheet. Good luck."};
+function levelPlan(L){
+  const n=Math.round(Math.min(30+4.1*(L-1),112)),x=Math.min(L,26),f={};
+  const on=(k,at,first,base,grow,max)=>{if(L>=at)f[k]=L===at?first:Math.min(base+grow*(x-at),max)};
+  on(2,3,.30,.16,.010,.30);on(5,5,.10,.09,.006,.18);on(4,6,.16,.07,.006,.14);on(8,7,.22,.08,.006,.16);on(9,9,.20,.07,.006,.15);on(3,11,.18,.07,.008,.18);
+  return{n,f,gold:L>=2?(L===2?3:L>12?1:2):0,clock:L>=4?(L>12?2:1):0,pace:Math.max(.24,.61-.0195*(L-1)),sway:L>=10?Math.min(.30+.03*(L-10),.6):0,turn:L>=13?Math.min(.035+.006*(L-13),.085):0};
+}
+
+/* ---------- saved progress ---------- */
+let save={open:1,stars:{},tops:[],snd:true};
+try{Object.assign(save,JSON.parse(localStorage.getItem('wrapattack')||'{}'))}catch(e){}
+const keep=()=>{try{localStorage.setItem('wrapattack',JSON.stringify(save))}catch(e){}};
+
+/* ---------- WebGL ---------- */
+const cv=$('gl'),fx=$('fx'),g2=fx.getContext('2d');
+const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false,preserveDrawingBuffer:false});
+let U={},texSt,texPal,texN,dprCap=2,W=0,Hh=0,D=1;
+function tex(unit,rep,filt){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+  const w=rep?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filt);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filt);return t}
+/* tileable wrinkled-film texture: slope in r,g; height in b; second height in a */
+function noiseTex(){const N=256,h=[new Float32Array(N*N),new Float32Array(N*N)];
+  for(const a of h)for(let o=0,f=4,am=.5;o<5;o++,f*=2,am*=.55){const g=Float32Array.from({length:f*f},Math.random);
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N*f,v=y/N*f,i=u|0,j=v|0,s=t=>t*t*(3-2*t),a1=s(u-i),b1=s(v-j),i2=(i+1)%f,j2=(j+1)%f;
+      const q=(g[j*f+i]*(1-a1)+g[j*f+i2]*a1)*(1-b1)+(g[j2*f+i]*(1-a1)+g[j2*f+i2]*a1)*b1;a[y*N+x]+=am*(o<3?1-Math.abs(2*q-1):q)}}
+  for(const a of h){let lo=9,hi=-9;for(const v of a){if(v<lo)lo=v;if(v>hi)hi=v}for(let i=0;i<a.length;i++)a[i]=(a[i]-lo)/(hi-lo)}
+  const d=new Uint8Array(N*N*4),a=h[0];
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;
+    d[i*4]=clamp(128+(a[y*N+(x+1)%N]-a[y*N+(x+N-1)%N])*900,0,255);d[i*4+1]=clamp(128+(a[((y+1)%N)*N+x]-a[((y+N-1)%N)*N+x])*900,0,255);d[i*4+2]=a[i]*255;d[i*4+3]=h[1][i]*255}
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,N,N,0,gl.RGBA,gl.UNSIGNED_BYTE,d)}
+function initGL(){
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
+  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,$('fs').textContent));
+  gl.linkProgram(p);gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const l=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+  U={};for(const n of['uRes','uC','uGrid','uDir','uDpr','uRot','uS','uT','uFz','uIcon','uSt','uPal','uN','uTab'])U[n]=gl.getUniformLocation(p,n);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+  texSt=tex(0,false,gl.NEAREST);texPal=tex(1,false,gl.LINEAR);texN=tex(2,true,gl.LINEAR);noiseTex();
+  gl.uniform1i(U.uSt,0);gl.uniform1i(U.uPal,1);gl.uniform1i(U.uN,2);
+}
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+let setIx=0,setCols=[];
+function useSet(i){setIx=i%SETS.length;const s=SETS[setIx],c=s[3].split(' ').map(hex);setCols=c;
+  const d=new Uint8Array(256*4);for(let x=0;x<256;x++){const t=x/255*(c.length-1),k=Math.min(t|0,c.length-2),f=t-k;for(let j=0;j<3;j++)d[x*4+j]=c[k][j]*(1-f)+c[k+1][j]*f;d[x*4+3]=255}
+  gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,1,0,gl.RGBA,gl.UNSIGNED_BYTE,d);
+  const a=s[2]*Math.PI/180;gl.uniform2f(U.uDir,Math.cos(a)*.72,Math.sin(a)*.72);gl.uniform3fv(U.uTab,hex(s[1]).map(v=>v/255))}
+const cssSet=i=>`linear-gradient(${SETS[i%20][2]+90}deg,${SETS[i%20][3].split(' ').join(',')})`;
+
+/* ---------- the sheet ---------- */
+let sheet={cols:6,rows:9,cells:[]},stBuf=new Uint8Array(4),pose={x:0,y:0,s:40,r:0},slide=1,slideDir=1;
+function makeSheet(n,pick){
+  const b=boardBox();let bestS=0,bc=5,br=7;
+  for(let c=4;c<=20;c++)for(let r=4;r<=20;r++){if(Math.abs(c*r-n)>n*.13)continue;const s=Math.min(b.w/(c+.74),b.h/((r-1)*.866+1.24));if(s>bestS){bestS=s;bc=c;br=r}}
+  sheet={cols:bc,rows:br,cells:Array.from({length:bc*br},(_,i)=>({i,c:i%bc,r:i/bc|0,t:1,hp:1,inf:1,v:0,goal:1,prs:0,prog:0,back:0,ph:Math.random()*6.28,done:false}))};
+  if(pick)pick(sheet.cells);
+  for(const c of sheet.cells){c.hp=HP[c.t];if(c.t===8)c.again=1}
+  stBuf=new Uint8Array(bc*br*4);
+}
+function boardBox(){const st=getComputedStyle(document.documentElement),play=mode!=='menu',cs=play?$('hud').offsetHeight||90:0,ft=play?$('foot').offsetHeight||40:0;
+  return{x:0,y:cs+4,w:W-(play?12:-40),h:Hh-cs-ft-(play?12:-50)}}
+function fit(){const b=boardBox(),p=plan,sw=p&&mode!=='menu'?p.sway*.5+p.turn*5:0;
+  pose.s=Math.min(b.w/(sheet.cols+.74+sw),b.h/((sheet.rows-1)*.866+1.24+sw));
+  if(mode==='menu')pose.s=Math.max(b.w/(sheet.cols+.74),b.h/((sheet.rows-1)*.866+1.24));
+  pose.bx=W/2;pose.by=b.y+b.h/2+(mode==='menu'?-29:2)}
+const cellPos=c=>{const x=(c.c+(c.r%2)*.5-(sheet.cols-.5)/2)*pose.s,y=(c.r-(sheet.rows-1)/2)*.8660254*pose.s,k=Math.cos(pose.r),s=Math.sin(pose.r);return[pose.x+k*x-s*y,pose.y+s*x+k*y]};
+function cellAt(px,py){const X=px-pose.x,Y=py-pose.y,k=Math.cos(pose.r),s=Math.sin(pose.r),x=(k*X+s*Y)/pose.s+(sheet.cols-.5)/2,y=(-s*X+k*Y)/pose.s+(sheet.rows-1)/2*.8660254;
+  let best=.36,hit=null;const r0=Math.floor(y/.8660254);for(let r=r0;r<r0+2;r++){const o=(((r%2)+2)%2)*.5,c=Math.round(x-o),dx=x-c-o,dy=y-r*.8660254,d=dx*dx+dy*dy;
+    if(d<best&&r>=0&&c>=0&&r<sheet.rows&&c<sheet.cols){best=d;hit=sheet.cells[r*sheet.cols+c]}}return hit}
+function aim(px,py){const c=cellAt(px,py);if(c&&!c.done&&!c.wait)return c;let best=.95*pose.s,hit=c;
+  for(const o of sheet.cells){if(o.done||o.wait||o.t===5)continue;const[x,y]=cellPos(o),d=Math.hypot(x-px,y-py);if(d<best){best=d;hit=o}}return hit}
+function around(c){const o=c.r%2,a=[[c.c-1,c.r],[c.c+1,c.r],[c.c-1+o,c.r-1],[c.c+o,c.r-1],[c.c-1+o,c.r+1],[c.c+o,c.r+1]];
+  return a.filter(([x,y])=>x>=0&&y>=0&&x<sheet.cols&&y<sheet.rows).map(([x,y])=>sheet.cells[y*sheet.cols+x])}
+
+/* ---------- sound: made in code, no files ---------- */
+let ac,master,nb;
+function audio(){if(ac){if(ac.state!=='running')ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();const cp=ac.createDynamicsCompressor();master=ac.createGain();master.gain.value=.9;master.connect(cp);cp.connect(ac.destination);
+  nb=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+function noise(f,q,v,dur,type='bandpass',at=0){const t=ac.currentTime+at,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(b);b.connect(g);g.connect(master);s.start(t,Math.random()*.15);s.stop(t+dur+.02)}
+function tone(f1,f2,v,dur,type='sine',at=0){const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02)}
+const snd=n=>{if(!ac||!save.snd)return;const p=rand(.86,1.18)*clamp(46/pose.s,.8,1.35);({
+  pop(){noise(2600*p,.8,1.1,.018,'highpass');noise(1250*p,2.2,1.5,.05);tone(620*p,130*p,.75,.055)},
+  dull(){noise(700*p,1.5,.6,.05);tone(240*p,120*p,.35,.07)},
+  clang(){tone(1450*p,1380*p,.18,.16,'triangle');tone(2310*p,2250*p,.10,.12);noise(3000,2,.3,.03)},
+  big(){noise(500,.7,1.6,.22,'lowpass');noise(1800,1,1,.06);tone(300,48,.9,.25)},
+  ink(){tone(190,55,.7,.32,'sawtooth');noise(320,1,.8,.25,'lowpass')},
+  clock(){[1046,1568].forEach((f,i)=>tone(f,f,.25,.22,'sine',i*.08))},
+  puff(){noise(900,.6,.25,.16)},
+  squeak(){tone(520*p,980*p,.07,.16,'triangle')},
+  frenzy(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,f*1.01,.22,.22,'triangle',i*.055))},
+  win(){[523,659,784,1046,784,1046,1318].forEach((f,i)=>{tone(f,f,.26,.3,'triangle',i*.09);tone(f*2,f*2,.07,.2,'sine',i*.09)})},
+  lose(){[392,349,294,196].forEach((f,i)=>tone(f,f*.97,.26,.34,'triangle',i*.16))},
+  tick(){tone(880,860,.12,.05,'square')}
+})[n]()};
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+
+/* ---------- burst effects ---------- */
+let bits=[],shake=0;
+const colAt=c=>{const [x,y]=cellPos(c),a=SETS[setIx][2]*Math.PI/180,w=(sheet.cols+.74)*pose.s/2,h=((sheet.rows-1)*.866+1.24)*pose.s/2,t=clamp(((x-pose.x)/w*Math.cos(a)+(y-pose.y)/h*Math.sin(a))*.36+.5,0,1)*(setCols.length-1),k=Math.min(t|0,setCols.length-2),f=t-k;return setCols[k].map((v,j)=>Math.round(v*(1-f)+setCols[k+1][j]*f))};
+function burst(c,txt,big){const [x,y]=cellPos(c),s=pose.s,co=c.t===6?[255,205,60]:c.t===3?[215,225,240]:c.t===5?[20,10,30]:colAt(c);
+  bits.push({k:'ring',x,y,r:s*.42,l:0,m:big?.4:.24,g:big?s*3.4:s*1.0});
+  if(bits.length<420)for(let i=0,n=big?26:9;i<n;i++){const a=Math.random()*6.28,v=rand(1.6,big?11:6)*s;bits.push({k:'chip',x:x+Math.cos(a)*s*.3,y:y+Math.sin(a)*s*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v-s*1.4,r:rand(.045,.14)*s,l:0,m:rand(.28,.62),a,w:rand(-12,12),co})}
+  if(txt)bits.push({k:'txt',x,y:y-s*.3,l:0,m:.75,txt,z:big?1.5:1})}
+const say=(txt,z=2.4)=>bits.push({k:'txt',x:W/2,y:Hh*.42,l:0,m:1.15,txt,z,mid:1});
+function drawFx(dt){g2.setTransform(D,0,0,D,0,0);g2.clearRect(0,0,W,Hh);
+  bits=bits.filter(b=>(b.l+=dt)<b.m);
+  for(const b of bits){const u=b.l/b.m;
+    if(b.k==='ring'){g2.globalAlpha=(1-u)*.85;g2.strokeStyle='#fff';g2.lineWidth=3.5*(1-u)+.5;g2.beginPath();g2.arc(b.x,b.y,b.r+b.g*Math.sqrt(u),0,7);g2.stroke()}
+    else if(b.k==='chip'){b.vy+=pose.s*22*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.w*dt;g2.globalAlpha=1-u*u;g2.save();g2.translate(b.x,b.y);g2.rotate(b.a);
+      g2.fillStyle=`rgb(${b.co})`;g2.beginPath();g2.ellipse(0,0,b.r,b.r*.62,0,0,7);g2.fill();g2.fillStyle='#ffffffd9';g2.beginPath();g2.ellipse(-b.r*.3,-b.r*.2,b.r*.38,b.r*.2,0,0,7);g2.fill();g2.restore()}
+    else{const z=b.mid?Math.min(W*.075,34)*b.z:clamp(pose.s*.42,16,30)*b.z,q=Math.min(1,b.l*9);g2.globalAlpha=1-Math.max(0,u-.55)/.45;g2.font=`400 ${z*(.6+.4*q)}px Modak,"Baloo 2",sans-serif`;g2.textAlign='center';g2.lineWidth=z*.2;g2.lineJoin='round';g2.strokeStyle='#1b0650';g2.fillStyle=b.mid?'#ffe14a':'#fff';const y=b.y-u*pose.s*.9;g2.strokeText(b.txt,b.x,y);g2.fillText(b.txt,b.x,y)}}
+  g2.globalAlpha=1}
+
+/* ---------- game ---------- */
+let mode='menu',L=1,plan=null,score=0,startScore=0,hearts=3,tl=0,tMax=1,running=false,combo=0,lastPop=0,meter=0,frenzy=0,inked=0,lastTick=9,now=0;
+const FRENZY=5,HEART='<svg viewBox="0 0 24 24"CLS><path d="M12 21C5 15.5 2 12 2 8.2 2 5.200 4.300 3 7.100 3 9.100 3 11 4.200 12 6c1-1.800 2.900-3 4.900-3C19.700 3 22 5.200 22 8.200 22 12 19 15.500 12 21z"/></svg>';
+const star=on=>`<svg viewBox="0 0 24 24"><path d="M12 1.800l3.100 6.500 7.100.9-5.200 4.900 1.300 7.100L12 17.700l-6.300 3.500L7 14.100 1.800 9.200l7.100-.9z" fill="${on?'#ffe14a':'#ffffff30'}" stroke="${on?'#ff9a00':'none'}" stroke-width="1" stroke-linejoin="round"/></svg>`;
+const mult=()=>Math.min(5,1+Math.floor(combo/8));
+const SCR=['home','levels','how','top5','card'];
+const show=id=>{SCR.forEach(s=>$(s).hidden=s!==id);const p=mode!=='menu';$('hud').hidden=!p;$('foot').hidden=!p};
+function hud(){$('score').textContent=score.toLocaleString('en-US');$('lvl').innerHTML=`<b>Level ${L}</b>${combo>=8?'Combo x'+mult():`<span class="nm">${SETS[(L-1)%20][0]}</span>`}`;$('hearts').innerHTML=[0,1,2].map(i=>HEART.replace('CLS',i<hearts?'':' class="off"')).join('')}
+/* timer: a big countdown bubble, with side bubbles that pop from the outside in */
+const PIPS=6,sides=[...document.querySelectorAll('#time .side')],clockEl=$('time');let kick='',kickEnd=0,pipsOn=PIPS;
+for(const s of sides)s.innerHTML='<i></i>'.repeat(PIPS);
+const nudge=k=>{kick=k;kickEnd=now+.55};
+function timer(){const q=clamp(tl/tMax,0,1),live=mode==='go'&&running,low=tl<6,n=Math.ceil(q*PIPS-1e-6),part=q*PIPS-(n-1),h=Math.round(q>.6?150+(q-.6)*50:q>.12?(q-.12)/.48*150:0);
+  clockEl.style.setProperty('--h',low?350:h);clockEl.style.setProperty('--q',q.toFixed(3));
+  const cls=now<kickEnd?kick:!running&&mode!=='won'?'wait':low&&live?'low':'';if(clockEl.className!==cls)clockEl.className=cls;$('edge').className=low&&live?'on':'';
+  const t=String(Math.ceil(Math.max(0,tl)));if($('secs').textContent!==t)$('secs').textContent=t;
+  for(const s of sides)for(let i=0;i<PIPS;i++){const el=s.children[i],off=PIPS-i>n; // first child sits on the outside
+    if(off&&!el.classList.contains('off')&&live){const b=el.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2;bits.push({k:'ring',x,y,r:b.width*.4,l:0,m:.35,g:b.width});
+      for(let j=0;j<7;j++){const a=j*.9;bits.push({k:'chip',x,y,vx:Math.cos(a)*b.width*5,vy:Math.sin(a)*b.width*5,r:b.width*.13,l:0,m:.45,a,w:6,co:low?[255,40,70]:[255,225,80]})}}
+    el.classList.toggle('off',off);el.style.transform=!off&&PIPS-i===n&&live?`scale(${1+.22*(1-part)})`:''}}
+function meters(){timer();
+  $('fz').firstElementChild.style.transform=`scaleX(${frenzy>0?frenzy/FRENZY:meter})`;$('fz').lastElementChild.textContent=frenzy>0?'Swipe to pop!':'Frenzy'}
+function home(){mode='menu';plan=null;running=false;frenzy=0;show('home');useSet(0);makeSheet(Math.round(clamp(W*Hh/6200,40,150)));enter();
+  const b=save.tops[0];$('best').hidden=!b;if(b)$('best').textContent=`Score to beat: ${b.s.toLocaleString('en-US')}`;$('play').textContent=save.open>1?`Play level ${save.open}`:'Play'}
+const enter=()=>{slide=calm?0:1;slideDir=1};
+function newRun(l){score=0;hearts=3;meter=0;ready(l)}
+function ready(l){L=l;startScore=score;mode='play';running=false;combo=0;frenzy=0;inked=0;meter=Math.min(meter,.6);plan=levelPlan(L);useSet(L-1);show('card');hud();
+  makeSheet(plan.n,cells=>{const pool=cells.slice().sort(()=>Math.random()-.5),take=(k,n)=>{while(n-->0&&pool.length)pool.pop().t=+k};
+    take(6,plan.gold);take(7,plan.clock);for(const k in plan.f)take(k,Math.max(1,Math.round(plan.f[k]*cells.length)))});
+  tMax=tl=7+sheet.cells.reduce((a,c)=>a+WORK[c.t],0)*plan.pace;lastTick=9;meters();fit();enter();
+  const nk=NEW[L],note=NOTE[L]||'',c=$('card');
+  c.innerHTML=`<p>Level ${L}</p><h2></h2>${nk?`<div class="new"><canvas width="280" height="280"></canvas><b>New: ${INFO[nk][0]}</b><p>${INFO[nk][1]}</p></div>`:`<p>${note||(L===1?'Pop every bubble before time runs out.':`${sheet.cells.length} bubbles. ${Math.round(tMax)} seconds.`)}</p>`}<button class="btn big">Pop!</button><p>The clock starts on your first pop.</p>`;
+  c.querySelector('h2').textContent=SETS[(L-1)%20][0];if(nk)icon(c.querySelector('canvas'),nk);
+  c.querySelector('button').onclick=()=>{audio();$('card').hidden=true;mode='go'}}
+function pop(c,chain){ // the bubble is finished
+  const m=mult()*(frenzy>0?2:1);c.done=true;c.goal=0;c.prs=0;c.prog=0;
+  if(mode==='menu'){c.back=2.5;burst(c);snd('pop');buzz(8);return}
+  if(c.t===5){combo=0;inked++;tl-=5;nudge('minus');shake=1;burst(c,'-5s',true);snd('ink');buzz(70);hud();return}
+  const pts=PTS[c.t]*m;score+=pts;combo++;lastPop=now;
+  burst(c,c.t===7?'+4s':c.t===1&&!chain&&m===1?'':'+'+pts,c.t===6);
+  if(c.t===7){tl=Math.min(tMax,tl+4);nudge('plus');snd('clock')}
+  snd(c.t===6?'big':'pop');buzz(c.t===6?35:9);
+  if(c.t===8&&c.again){c.again=0;c.back=2.6;c.done=false;c.wait=true}
+  if(c.t===6)around(c).forEach((o,i)=>setTimeout(()=>{if(mode==='go'&&!o.done&&!o.wait&&o.t!==5)pop(o,true)},50+i*28));
+  if(frenzy<=0){meter+=.011+.005*mult();if(meter>=1){meter=0;frenzy=FRENZY;say('FRENZY!',2.6);snd('frenzy')}}
+  hud();if(combo%8===0&&combo<=32)say('x'+mult(),2);
+  if(sheet.cells.every(o=>o.t===5||o.done))win();
+}
+function hit(c,force){ // one tap
+  if(!c||c.done||c.wait)return;
+  if(mode==='go'&&!running)running=true;
+  if(force&&c.t!==5){pop(c);return}
+  if(c.t===9&&c.inf<.4){snd('puff');return}
+  c.hp--;
+  if(c.hp<=0)pop(c);else{c.prs=.9;lastPop=now;snd(c.t===3?'clang':'dull');buzz(12)}
+}
+function win(){mode='won';running=false;$('edge').className='';const q=tl/tMax,st=q>.4?3:q>.18?2:1,tb=Math.round(tl)*10*Math.min(L,20),cb=inked?0:100*L;score+=tb+cb;save.stars[L]=Math.max(save.stars[L]||0,st);save.open=Math.max(save.open,L+1);keep();hud();
+  say(['Popped!','Nice!','Perfect!'][st-1],2.6);snd('win');frenzy=0;
+  setTimeout(()=>{slideDir=-1;leaving=true},500);
+  setTimeout(()=>{mode='play';show('card');$('card').innerHTML=`<h2>Level ${L} clear</h2><div id="stars">${[1,2,3].map(i=>star(i<=st)).join('')}</div><div id="tally"><b>${score.toLocaleString('en-US')}</b>Time bonus +${tb}${cb?`<br>No ink bonus +${cb}`:''}</div><button class="btn big">Next level</button><button class="btn quit">Save score and quit</button>`;
+    $('card').querySelector('.big').onclick=()=>ready(L+1);$('card').querySelector('.quit').onclick=()=>finish(true)},1250)}
+function lose(){running=false;$('edge').className='';mode='play';frenzy=0;hearts--;holds.clear();snd('lose');hud();show('card');
+  if(hearts<=0)return finish(false);
+  const left=sheet.cells.filter(c=>c.t!==5&&!c.done).length;
+  $('card').innerHTML=`<h2>Time's up</h2><p>${left} ${left===1?'bubble':'bubbles'} to go. You have ${hearts} ${hearts===1?'heart':'hearts'} left.</p><button class="btn big">Try again</button><button class="btn quit">Save score and quit</button>`;
+  $('card').querySelector('.big').onclick=()=>{score=startScore;ready(L)};$('card').querySelector('.quit').onclick=()=>finish(true)}
+function finish(quit){const old=save.tops[0]?save.tops[0].s:0,rec=score>old;if(score>0){save.tops.push({s:score,l:L});save.tops.sort((a,b)=>b.s-a.s);save.tops.length=Math.min(save.tops.length,5);keep()}
+  if(rec)snd('frenzy');mode='play';show('card');
+  $('card').innerHTML=`<h2>${rec?'New top score!':quit?'Score saved':'Out of hearts'}</h2><div id="tally"><b>${score.toLocaleString('en-US')}</b>Reached level ${L}${!rec&&old?`<br>Top score ${old.toLocaleString('en-US')}`:''}</div><button class="btn big">Play again</button><div class="rowb"><button class="btn lv">Levels</button><button class="btn hm">Home</button></div>`;
+  $('card').querySelector('.big').onclick=()=>newRun(L);$('card').querySelector('.lv').onclick=()=>{home();levels()};$('card').querySelector('.hm').onclick=home}
+let paused=false;
+function pause(){if(mode!=='go')return;paused=true;mode='play';$('edge').className='';holds.clear();show('card');$('card').innerHTML=`<h2>Paused</h2><button class="btn big">Keep popping</button><div class="rowb"><button class="btn rs">Restart, costs a heart</button><button class="btn sn">${save.snd?'Sound on':'Sound off'}</button><button class="btn hm">Quit</button></div>`;
+  const q=s=>$('card').querySelector(s);q('.big').onclick=()=>{paused=false;$('card').hidden=true;mode='go';lastPop=now};q('.rs').onclick=()=>{paused=false;
+    if(running&&--hearts<=0){hud();return finish(false)}score=startScore;ready(L)};q('.sn').onclick=e=>{togSnd();e.target.textContent=save.snd?'Sound on':'Sound off'};q('.hm').onclick=()=>{paused=false;score>0?finish(true):home()}}
+function togSnd(){save.snd=!save.snd;keep();sndLabel();audio();snd('pop')}
+const sndLabel=()=>{$('bSnd').textContent=save.snd?'Sound on':'Sound off';$('bSnd').setAttribute('aria-pressed',save.snd)};
+function levels(){show('levels');$('grid').innerHTML=SETS.map((s,i)=>`<button ${i+1>save.open?'disabled':''} aria-label="Level ${i+1}, ${s[0]}" style="background:${cssSet(i)}">${i+1}<svg viewBox="0 0 72 24">${[0,1,2].map(k=>`<g transform="translate(${k*24})">${star(k<(save.stars[i+1]||0)).replace(/<\/?svg[^>]*>/g,'')}</g>`).join('')}</svg></button>`).join('');
+  [...$('grid').children].forEach((b,i)=>b.onclick=()=>{audio();newRun(i+1)})}
+$('play').onclick=()=>{audio();newRun(save.open)};$('bLevels').onclick=levels;$('bSnd').onclick=togSnd;$('pause').onclick=pause;
+$('bHow').onclick=()=>{show('how');if(!$('kinds').children.length)for(const k of[1,2,3,4,8,9,6,7,5]){const d=document.createElement('div');d.innerHTML=`<canvas width="144" height="144"></canvas><span><b>${INFO[k][0]}</b>${INFO[k][1]}</span>`;$('kinds').append(d);icon(d.firstChild,k)}};
+$('bTop').onclick=()=>{show('top5');$('tops').innerHTML=save.tops.length?save.tops.map(t=>`<li><b>${(+t.s).toLocaleString('en-US')}</b><span>Level ${+t.l}</span></li>`).join(''):'<li>No scores yet. Go pop something.</li>'};
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('home'));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p')pause()});
+
+/* ---------- touch: every finger works on its own ---------- */
+const holds=new Map(),down=new Map();
+cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();down.set(e.pointerId,1);if(mode!=='go'&&mode!=='menu')return;const c=aim(e.clientX,e.clientY);if(!c)return;
+  if(frenzy>0)return hit(c,true);
+  if(c.t===4&&!c.done&&mode==='go'){running=true;holds.set(e.pointerId,c);snd('squeak')}else hit(c)});
+cv.addEventListener('pointermove',e=>{if(!down.has(e.pointerId))return;
+  if(frenzy>0&&mode==='go'){for(const v of(e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e])){const c=cellAt(v.clientX,v.clientY);if(c&&c.t!==5)hit(c,true)}}
+  else if(holds.has(e.pointerId)){const[x,y]=cellPos(holds.get(e.pointerId));if(Math.hypot(x-e.clientX,y-e.clientY)>pose.s*1.2)holds.delete(e.pointerId)}});
+const up=e=>{down.delete(e.pointerId);holds.delete(e.pointerId)};['pointerup','pointercancel'].forEach(n=>addEventListener(n,up));
+for(const n of['contextmenu','touchmove','gesturestart'])document.addEventListener(n,e=>{if(!(e.target.closest&&e.target.closest('a')))e.preventDefault()},{passive:false});
+
+/* ---------- buttons: finger, Pencil or mouse. A tap counts even if it slides or lands just outside ---------- */
+const NEAR=22,SLIDE=70,press=new Map();let handled=-1e9;
+const gap=(b,x,y)=>{const q=b.getBoundingClientRect();return Math.hypot(Math.max(q.left-x,0,x-q.right),Math.max(q.top-y,0,y-q.bottom))};
+function buttonAt(e){const t=e.target.closest('button,a');if(t)return t.tagName==='A'||t.disabled?null:t;if(mode==='go')return null;
+  let best=NEAR,hit=null;for(const b of document.querySelectorAll('.scr:not([hidden]) button:not(:disabled)')){const d=gap(b,e.clientX,e.clientY);if(d<best){best=d;hit=b}}return hit}
+document.addEventListener('pointerdown',e=>{if(e.button>0)return;const b=buttonAt(e);if(!b)return;if(e.target===cv)e.stopPropagation();press.set(e.pointerId,b);b.classList.add('dn')},true);
+const letGo=(e,ok)=>{const b=press.get(e.pointerId);if(!b)return;press.delete(e.pointerId);b.classList.remove('dn');if(ok&&b.isConnected&&gap(b,e.clientX,e.clientY)<SLIDE){handled=performance.now();b.click()}};
+document.addEventListener('pointerup',e=>letGo(e,true),true);document.addEventListener('pointercancel',e=>letGo(e,false),true);
+/* the browser's own click for a tap already handled above is dropped, so nothing fires twice */
+document.addEventListener('click',e=>{if(e.isTrusted&&e.detail>0&&performance.now()-handled<600){e.preventDefault();e.stopPropagation()}},true);
+
+/* ---------- frame ---------- */
+let leaving=false,tPrev=0,slow=0;
+function step(dt){now+=dt;
+  if(mode==='go'&&running){tl-=dt;if(frenzy>0){frenzy-=dt;if(frenzy<=0)hud()}
+    if(combo&&now-lastPop>1.3&&frenzy<=0&&!holds.size){combo=0;hud()}
+    if(tl<5.5&&Math.ceil(tl)<lastTick){lastTick=Math.ceil(tl);snd('tick')}if(tl>6)lastTick=9;
+    meters();if(tl<=0){lose()}}
+  const held=new Set(holds.values());
+  for(const c of sheet.cells){
+    if(c.back>0&&(mode==='go'||mode==='menu')){c.back-=dt;if(c.back<=0){c.back=0;c.goal=1;c.hp=HP[c.t];c.done=c.wait=false;if(mode==='go')snd('puff')}}
+    if(held.has(c)&&!c.done){c.prog+=dt/HOLD;c.prs+=(.75-c.prs)*Math.min(1,dt*10);if(c.prog>=1){for(const[k,v]of holds)if(v===c)holds.delete(k);pop(c)}}
+    else{c.prog=Math.max(0,c.prog-dt*2.5);c.prs*=Math.exp(-dt*11)}
+    let g=c.goal;if(c.t===9&&!c.done)g=.5+.5*Math.sin(now*2.3+c.ph);
+    if(g<c.inf&&c.done)c.inf=Math.max(g,c.inf-dt*14);
+    else{c.v+=((g-c.inf)*170-c.v*13)*dt;c.inf=clamp(c.inf+c.v*dt,0,1)}
+    const o=c.i*4;stBuf[o]=c.t*16;stBuf[o+1]=c.inf*255;stBuf[o+2]=clamp(c.prs,0,1)*255;stBuf[o+3]=(c.t===4?clamp(c.prog,0,1):1-c.hp/HP[c.t])*255*(c.done||c.wait?0:1)}
+  if(leaving){slide+=dt*2.2;if(slide>=1){slide=1;leaving=false}}else if(slideDir>0)slide=Math.max(0,slide-dt*2);
+  const e=slide*slide*slide,p=plan||{sway:0,turn:0};
+  shake=Math.max(0,shake-dt*3);const sk=calm?0:shake*7;
+  pose.x=pose.bx+Math.sin(now*.9)*p.sway*.25*pose.s+rand(-sk,sk);
+  pose.y=pose.by+Math.sin(now*1.27+1)*p.sway*.25*pose.s+rand(-sk,sk)+slideDir*e*Hh*1.15;
+  pose.r=Math.sin(now*.62)*p.turn+slideDir*e*.35}
+function paint(x,y,s,r,res,dpr,cols,rows,buf,t,ic){
+  gl.viewport(0,0,res[0],res[1]);gl.activeTexture(gl.TEXTURE0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,cols,rows,0,gl.RGBA,gl.UNSIGNED_BYTE,buf);
+  gl.uniform2f(U.uRes,res[0],res[1]);gl.uniform1f(U.uDpr,dpr);gl.uniform2f(U.uC,x,y);gl.uniform1f(U.uS,s);gl.uniform1f(U.uRot,r);gl.uniform2f(U.uGrid,cols,rows);gl.uniform1f(U.uT,t);gl.uniform1f(U.uFz,ic?0:clamp(frenzy*2,0,1));gl.uniform1f(U.uIcon,ic?1:0);
+  gl.drawArrays(gl.TRIANGLES,0,3)}
+function icon(c,k){const n=c.width;gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  paint(n/2+.25*n,n/2,n,0,[cv.width,cv.height],1,1,1,new Uint8Array([k*16,255,0,k===4?165:0]),1.1,true);
+  const x=c.getContext('2d');x.clearRect(0,0,n,n);x.drawImage(cv,.0+0,0,n,n,0,0,n,n)}
+function frame(ts){requestAnimationFrame(frame);const raw=(ts-tPrev)/1000,dt=clamp(raw||0,0,.05);tPrev=ts;if(document.hidden)return;
+  step(dt);paint(pose.x,pose.y,pose.s,pose.r,[cv.width,cv.height],D,sheet.cols,sheet.rows,stBuf,now%600,false);drawFx(dt);
+  if(raw>.026&&raw<.3)slow++;else slow=Math.max(0,slow-.5);if(slow>18&&D>.8){dprCap=Math.max(.8,D-.25);slow=0;size()}}
+function size(){W=innerWidth;Hh=innerHeight;D=Math.min(devicePixelRatio||1,dprCap,Math.sqrt(2.4e6/(W*Hh)));for(const c of[cv,fx]){c.width=Math.round(W*D);c.height=Math.round(Hh*D)}fit()}
+addEventListener('resize',size);
+if(gl){initGL();sndLabel();size();home();fit();requestAnimationFrame(frame);
+  cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{initGL();useSet(setIx)})}
+else $('home').innerHTML='<h2>This browser can\'t draw the game</h2><p>Try the latest Safari, Chrome or Edge.</p>';
+</script>
+</body>
+</html>

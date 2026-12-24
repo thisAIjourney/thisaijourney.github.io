@@ -1,0 +1,29 @@
+{
+ "id": "/wrapattack/",
+ "name": "Wrap Attack",
+ "short_name": "Wrap Attack",
+ "description": "Pop every bubble before time runs out.",
+ "start_url": "/wrapattack/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#1b0650",
+ "theme_color": "#1b0650",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
