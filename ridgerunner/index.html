@@ -405,11 +405,11 @@ function toss(){if(mode!=='run'||G.cd>0||G.tc>0||G.done)return;if(G.jars<1)retur
 function step(dt){clock+=dt;if(mode!=='run'&&mode!=='fin')return;const g=G;
  if(g.cd>0){g.cd-=dt;const n=Math.ceil(g.cd);if(n<g.lastCd&&n<4){g.lastCd=n;say(n>0?String(n):'Go!');sfx(n>0?'tick':'go')}if(g.cd>0)return}
  const fin=mode==='fin',o=at(g.s,{}),k=o.k;if(!fin)g.t+=dt;
- const si=fin?C(-g.d*.3,-1,1):inp.r||inp.l?inp.r-inp.l:inp.t!==null?C((inp.t-g.d)*1.15,-1,1):0,sl=rt.slip;g.st+=(si-g.st)*Math.min(1,dt*(si?8.5:11)/sl);
+ const si=fin?C(-g.d*.3,-1,1):inp.r||inp.l?inp.r-inp.l:inp.t!==null?C((inp.t-g.d)*1.5,-1,1):0,sl=rt.slip;g.st+=(si-g.st)*Math.min(1,dt*(si?12:14)/sl);
  g.on=!fin&&inp.b&&g.bo>0&&!g.off;if(g.on){g.bo=Math.max(0,g.bo-dt*.34);if(g.bo<=0)inp.b=0}
  const air=g.y>.05;g.off=Math.abs(g.d)>HW+.5&&!air;
  const vt=fin?(g.busted?0:C((rt.len+70-g.s)*.6,0,30)):g.on?FAST:g.off?27:BASE;g.v+=(vt-g.v)*Math.min(1,dt*(vt>g.v?(g.on?2.2:.75):(g.off?1.6:fin?2:.8)));
- const lat=g.st*(2.5+g.v*.19)*C(g.v/12,0,1),cen=k*g.v*g.v*.25*sl;g.d+=(air?lat*.5:lat-cen)*dt;
+ const lat=g.st*(3+g.v*.235)*C(g.v/12,0,1),cen=k*g.v*g.v*.25*sl;g.d+=(air?lat*.5:lat-cen)*dt;
  const br=tr.br.some(b=>Math.abs(b-g.s)<13),lim=br?4.9:8;if(Math.abs(g.d)>lim){g.d=lim*Math.sign(g.d);g.v*=1-dt*1.1;g.shake=Math.max(g.shake,.25);if(Math.random()<.5)puff(car.position,1,'#ffd98a',.1,6,5,.4)}
  g.s+=g.v*dt;g.vy-=22*dt;g.y+=g.vy*dt;if(g.y<=0){if(g.vy<-5){g.shake=.35;sfx('thud');puff(car.position,8,rt.snow?'#fff':rt.hor,.22,7,3)}g.y=0;g.vy=0}
  g.inv-=dt;g.tc-=dt;g.shake=Math.max(0,g.shake-dt*1.6);g.lyaw=0;
@@ -535,7 +535,7 @@ let drag=null;function dropDrag(){drag=null;inp.t=null}
 cv.onpointerdown=e=>{if(mode!=='run'||!G||(drag&&!(e.pointerType==='pen'&&drag.k!=='pen')))return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}
  drag={id:e.pointerId,x:e.clientX,k:e.pointerType};inp.t=C(G.d,-7,7);
  if(e.pointerType==='pen'&&!$('hud').classList.contains('pen')){$('hud').classList.add('pen');$('hud').classList.toggle('lefty',e.clientX<innerWidth/2)}};
-cv.onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;inp.t=C(inp.t+(e.clientX-drag.x)/innerWidth*(innerWidth<innerHeight?13:17),-7,7);drag.x=e.clientX};
+cv.onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;inp.t=C(inp.t+(e.clientX-drag.x)/innerWidth*(innerWidth<innerHeight?19:25),-7,7);drag.x=e.clientX};
 cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(drag&&e.pointerId===drag.id)dropDrag()};
 {const s=$('steer'),pt=new Map(),up=()=>{inp.l=inp.r=0;for(const v of pt.values())v<0?inp.l=1:inp.r=1};
  const mv=e=>{const b=s.getBoundingClientRect();pt.set(e.pointerId,e.clientX-b.left-b.width/2);up()};
