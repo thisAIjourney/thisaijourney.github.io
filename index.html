@@ -71,15 +71,16 @@ h1{margin:0;font-size:clamp(28px,min(5.9vw,11vh),96px);font-weight:600;letter-sp
 .bars i:nth-child(2){background:#fff;transform:scaleY(.95);animation-delay:-.45s;animation-duration:.55s}.bars i:nth-child(3){background:#ff2f63;transform:scaleY(.65);animation-delay:-.2s;animation-duration:.8s}.bars i:nth-child(4){background:#ffd23f;transform:scaleY(.85);animation-delay:-.6s;animation-duration:.6s}
 @keyframes hop{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
 @media(orientation:portrait){.intro{grid-column:1/-1;margin:0;display:flex;align-items:center;justify-content:space-between;gap:12px}.tt{margin:0 5px 0 0;flex:none}}
-@media(max-width:699px) and (orientation:portrait){.tt .w{display:none}.tt{padding:0 14px 0 12px;gap:8px;font-size:17px}}
-@media(max-height:480px) and (orientation:landscape){.intro{display:flex;align-items:center;gap:10px}.intro .about{font-size:13px;line-height:1.25}.tt .w{display:none}.tt{margin:0 0 0 5px;padding:0 13px 0 10px;gap:7px;font-size:15px;min-height:36px;border-radius:12px;box-shadow:-3px -2px 0 #2ff3ee,3px 3px 0 #ff2f63}.bars{height:16px}}
+@media(max-width:699px) and (orientation:portrait){.tt{padding:0 14px 0 12px;gap:8px;font-size:15px}}
+@media(max-width:385px) and (orientation:portrait){.tt{padding:0 11px 0 10px;gap:6px;font-size:14px}.intro .about{font-size:13px}.intro{gap:9px}}
+@media(max-height:480px) and (orientation:landscape){.intro{display:flex;align-items:center;gap:10px}.intro .about{font-size:13px;line-height:1.25}.tt{margin:0 0 0 5px;padding:0 13px 0 10px;gap:7px;font-size:15px;min-height:36px;border-radius:12px;box-shadow:-3px -2px 0 #2ff3ee,3px 3px 0 #ff2f63}.bars{height:16px}}
 </style>
 <main class="stage" id="stage">
  <div class="say">
   <div class="name"><img src="img/icon.webp" alt="" width="288" height="288"><h1>This AI Journey</h1></div>
   <div class="intro">
     <p class="about"><span>Powered by AI.</span> <span>Inspired by imagination.</span> <span>Built for everyone.</span></p>
-   <a class="tt" href="https://www.tiktok.com/@thisaijourney" target="_blank" rel="noopener" aria-label="Follow @thisaijourney on TikTok"><i class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></i><span><span class="w">Follow @thisaijourney on </span>TikTok</span></a>
+   <a class="tt" href="https://www.tiktok.com/@thisaijourney" target="_blank" rel="noopener" aria-label="Follow @thisaijourney on TikTok"><i class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></i><span>Follow on TikTok</span></a>
   </div>
   <div class="now"><div aria-live="polite"><h2 id="nm">Zaba Trivia</h2><p id="ds">Trivia for 1 to 6 players</p></div><a id="go" href="https://zabatrivia.com/">Open</a></div>
  </div>
