@@ -1,0 +1,30 @@
+{
+  "id": "/honeycomb/",
+  "name": "Honeycomb",
+  "short_name": "Honeycomb",
+  "start_url": "/honeycomb/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fdeecb",
+  "theme_color": "#fdeecb",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
