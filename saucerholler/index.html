@@ -34,6 +34,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #pips i{width:10px;height:14px;background:#a8602c;box-shadow:inset 3px 3px 0 #e0a058,0 0 0 2px #1c1030}#pips i.o{background:#d89a30;box-shadow:0 0 0 2px #b8641c}
 #toast{position:fixed;left:16px;right:16px;top:23%;text-align:center;font:400 clamp(17px,3.4vw,30px)/1.4 "Press Start 2P",monospace;color:#ffe45c;text-shadow:3px 0 #1c1030,-3px 0 #1c1030,0 3px #1c1030,0 -3px #1c1030,3px 5px #a8243c;pointer-events:none;opacity:0}
 #toast.on{opacity:1}
+#hbtn{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:calc(max(12px,env(safe-area-inset-top,0px)) + 60px);width:48px;padding:0;display:grid;place-items:center}#hbtn svg{width:28px;height:28px}#hbtn[hidden]{display:none}
+@media(min-width:700px){#hbtn{top:max(12px,env(safe-area-inset-top,0px))}#hud{padding-left:calc(max(12px,env(safe-area-inset-left,0px)) + 72px)}}
 </style>
 <div id="crt"></div>
 <div id="hud" hidden>
@@ -45,6 +47,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
  <button id="pau" aria-label="Pause"><svg viewBox="0 0 24 24" fill="#3b1f2b"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
 </div>
 <button id="low" hidden><span id="lt">Reload</span><span id="pips"></span></button>
+<button id="hbtn" hidden aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="#3b1f2b" stroke-width="2.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.500"/><path d="M5.500 10.500V20h13v-9.500" fill="#fff0a0"/><path d="M10 20v-5.500h4V20" fill="#3b1f2b"/></svg></button>
 <button id="hrec" hidden aria-label="Record video"><i></i><span></span></button>
 <div id="toast" role="status"></div>
 <style>
@@ -54,7 +57,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 h1{font:400 clamp(25px,7.6vw,40px)/1.2 "Press Start 2P",monospace;margin:8px 0 14px;background:linear-gradient(#fff6a0 15%,#ffc020 45%,#e8481c 85%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(3px 0 0 #1c1030) drop-shadow(0 4px 0 #1c1030)}
 #card p{margin:0 0 12px}
 #logo{display:block;width:min(100%,460px);margin:0 auto 14px;image-rendering:pixelated}#pic{display:block;width:100%;height:clamp(90px,21vh,170px);object-fit:cover;margin:0 0 6px;border:3px solid #1c1030;image-rendering:pixelated}#logo[hidden],#pic[hidden],h1[hidden]{display:none}
-#card.home{background:none;box-shadow:none;padding:0}#card.home p{text-shadow:0 2px #1c1030,2px 0 #1c1030,-2px 0 #1c1030,0 -2px #1c1030,0 0 8px #1c1030;font-size:24px}#card.home a,#card.home #tv{color:#fff;text-shadow:0 2px #1c1030,2px 0 #1c1030,-2px 0 #1c1030,0 -2px #1c1030}
+#card.home{background:none;box-shadow:none;padding:0}#card.home p{text-shadow:0 2px #1c1030,2px 0 #1c1030,-2px 0 #1c1030,0 -2px #1c1030,0 0 8px #1c1030;font-size:24px}#hm[hidden],#ng[hidden]{display:none}#card.home a,#card.home #tv,#card.home #ng{color:#fff;text-shadow:0 2px #1c1030,2px 0 #1c1030,-2px 0 #1c1030,0 -2px #1c1030}
 #info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px;font-size:19px;line-height:1}
 #info div{background:#141a4c;box-shadow:0 0 0 2px #7888d0;padding:8px 5px}
 #info b{display:block;font:400 14px/1.6 "Press Start 2P",monospace;color:#ffd23e}
@@ -64,9 +67,10 @@ h1{font:400 clamp(25px,7.6vw,40px)/1.2 "Press Start 2P",monospace;margin:8px 0 1
 #vidb{width:calc(100% - 8px);margin-bottom:14px}#vidb[hidden],#recb[hidden],#hrec[hidden]{display:none}
 #go{flex:1;font-size:17px;min-height:56px;background:#d8382c;color:#fff;box-shadow:inset 4px 4px 0 #ff8a68,inset -4px -4px 0 #841c34,0 0 0 4px #1c1030}
 #go span{animation:bl 1s steps(1) infinite}@keyframes bl{70%{opacity:.25}}
-#tv{background:none;box-shadow:none;color:#c8d4ff;font:400 21px/1 VT323,monospace;text-decoration:underline;padding:8px;min-height:44px;margin-top:8px}
+#tv,#hm,#ng{background:none;box-shadow:none;color:#c8d4ff;font:400 21px/1 VT323,monospace;text-decoration:underline;padding:8px;min-height:44px;margin-top:8px}
 #back{display:inline-block;margin:8px 0 0 10px;padding:10px 6px;color:#c8d4ff;font-size:21px}
-@media(max-height:430px){#card{width:min(640px,100%);padding:10px 20px}h1{font-size:20px;margin:4px 0 6px}#card p{margin:0 0 6px;font-size:19px;line-height:1}#info{margin:0 0 8px}#info div{padding:4px}#go{min-height:44px}#info img{height:34px;margin-bottom:0}#logo{width:200px;margin-bottom:4px}#pic{display:none}#card.home p{font-size:19px}#tv,#back{margin-top:2px;padding:4px}#tv{min-height:36px}}
+@media(max-height:700px) and (max-aspect-ratio:1/1){#logo{width:min(64%,230px);margin-bottom:8px}#card.home p{font-size:21px;line-height:1;margin-bottom:9px}#info{font-size:17px;margin-bottom:12px}#info img{height:36px}#go{min-height:48px;font-size:15px}#tv,#hm,#ng{margin-top:4px;padding:6px}#back{margin-top:2px;padding:6px}#vidb{min-height:42px;padding:8px;margin-bottom:12px}#pic{height:80px}}
+@media(max-height:430px){#card{width:min(640px,100%);padding:10px 20px}h1{font-size:20px;margin:4px 0 6px}#card p{margin:0 0 6px;font-size:19px;line-height:1}#info{margin:0 0 8px}#info div{padding:4px}#go{min-height:44px}#info img{height:34px;margin-bottom:0}#logo{width:200px;margin-bottom:4px}#pic{display:none}#card.home p{font-size:19px}#tv,#hm,#ng,#back{margin-top:2px;padding:4px}#tv,#hm,#ng{min-height:36px}}
 </style>
 <div id="veil"><div id="card" class="home">
  <img id="logo" alt="Saucer Holler"><img id="pic" alt="" hidden><h1 id="ti" hidden></h1>
@@ -74,6 +78,7 @@ h1{font:400 clamp(25px,7.6vw,40px)/1.2 "Press Start 2P",monospace;margin:8px 0 1
  <div id="info"></div>
  <button id="vidb" hidden>Share your video</button>
  <div id="row"><button id="go"><span>Press start</span></button><button id="recb"><i></i><span>Record</span></button></div>
+ <button id="hm" hidden>Home</button><button id="ng" hidden>New game</button>
  <button id="tv">Scanlines on</button>
  <a id="back" href="https://thisaijourney.github.io/">Back to This AI Journey</a>
 </div></div>
@@ -2121,10 +2126,21 @@ function end(won){
  mode=won?'clear':'over';toast(won?'Wave '+wave+' clear!':'Coop\u2019s empty!',1000);if(!won&&rec)setTimeout(()=>finish(false),1000);const left=hens.filter(h=>h.s!=='gone').length,acc=shots?Math.round(hits/shots*100):0,newBest=()=>{if(score>best){best=score;save('sh_best',best);return true}};
  let txt;if(won){const bonus=left*150+(acc>=70?500:0);score+=bonus;const r=wave%3===0&&hens.find(h=>h.s==='gone');newBest();if(r){r.s='ok';r.y=GY;r.x=W*SPOTS[r.i]}txt=r?NAMES[r.i]+' found her way home!':acc>=70?'Sharp shooting. 500 bonus points.':'The hens are safe for now.';sfx.win();mood=3}else{txt=newBest()?'New best score!':'The saucers got every last hen. Best score: '+best.toLocaleString();sfx.lose();mood=-9}
  hud();const stat=[[score.toLocaleString(),'Score'],[acc+'%','Aim'],[left+' of 5',won?'Hens kept':'Hens left']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
- setTimeout(()=>{if(mode!=='clear'&&mode!=='over')return;show(won?'Wave '+wave+' clear':'Coop\u2019s empty',txt,stat,won?'Next wave':'Play again')},won?900:1200)}
-function show(t,p,info,b){$('card').className='';$('logo').hidden=true;$('ti').hidden=false;const P=mode==='clear'?'hit':mode==='over'?'beam':'';$('pic').hidden=!P;if(P)$('pic').src=ART[P];$('ti').textContent=t;$('tx').textContent=p;$('info').innerHTML=info;$('info').hidden=!info;$('info').style.display=info?'':'none';$('go').firstElementChild.textContent=b;$('veil').hidden=false;$('low').hidden=true;holdRec()}
+ setTimeout(()=>{if(atHome||(mode!=='clear'&&mode!=='over'))return;show(won?'Wave '+wave+' clear':'Coop\u2019s empty',txt,stat,won?'Next wave':'Play again')},won?900:1200)}
+// Back to the title screen. A run in progress waits there, just as it was.
+let atHome=false;const INTRO=$('tx').textContent;
+function goHome(){
+ const run=mode==='play'||mode==='pause',next=mode==='clear';if(rec)finish(true);atHome=true;
+ if(run)mode='pause';else if(!next){mode='title';hens=SPOTS.map((f,i)=>({i,x:W*f,y:GY,s:'ok',v:0}));spuds=[];owls=[];ufos=[['scout',.17,.2],['dart',.86,.17],['iron',.8,.6]].map(([k,x,y])=>({k,r:KIND[k].r*u,x:W*x,y:GY*y,hp:1,max:1,s:'roam',ph:x*9,fl:0,tilt:0}))}
+ $('card').className='home';$('logo').hidden=false;$('ti').hidden=$('pic').hidden=true;$('tx').textContent=INTRO;legend();$('info').hidden=false;$('info').style.display='';
+ $('go').firstElementChild.textContent=run?'Keep playing':next?'Next wave':'Press start';$('ng').hidden=!(run||next);$('hm').hidden=true;$('hud').hidden=$('low').hidden=$('hbtn').hidden=true;$('veil').hidden=false;recUI();
+}
+function leaveHome(){atHome=false;$('hud').hidden=$('hbtn').hidden=false}
+$('hbtn').onclick=$('hm').onclick=()=>{wake();goHome()};
+$('ng').onclick=()=>{wake();leaveHome();newGame();rollRec()};
+function show(t,p,info,b){$('ng').hidden=true;$('hm').hidden=false;$('hbtn').hidden=true;$('card').className='';$('logo').hidden=true;$('ti').hidden=false;const P=mode==='clear'?'hit':mode==='over'?'beam':'';$('pic').hidden=!P;if(P)$('pic').src=ART[P];$('ti').textContent=t;$('tx').textContent=p;$('info').innerHTML=info;$('info').hidden=!info;$('info').style.display=info?'':'none';$('go').firstElementChild.textContent=b;$('veil').hidden=false;$('low').hidden=true;holdRec()}
 function pause(){if(mode!=='play')return;mode='pause';show('Paused','Catch your breath. The hens will wait.','','Keep playing')}
-$('go').onclick=()=>{wake();if(mode==='pause'){mode='play';$('veil').hidden=true;$('low').hidden=false}else if(mode==='clear')startWave(wave+1);else newGame();rollRec()};
+$('go').onclick=()=>{wake();leaveHome();if(mode==='pause'){mode='play';$('veil').hidden=true;$('low').hidden=false}else if(mode==='clear')startWave(wave+1);else newGame();rollRec()};
 $('pau').onclick=pause;$('low').onclick=()=>{if(mode==='play'&&reload<=0&&ammo<6){reload=.6;ammo=0;hud()}};
 const icon=()=>{$('snd').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#3b1f2b" stroke-width="2.6" stroke-linecap="round"><path d="M3 9v6h4l6 5V4L7 9z" fill="#3b1f2b"/>${mute?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 8q3 4 0 8M20 5q5 7 0 14"/>'}</svg>`;$('snd').setAttribute('aria-label',mute?'Turn sound on':'Turn sound off')};
 $('snd').onclick=()=>{mute=!mute;save('sh_mute',mute);wake();icon()};
@@ -2221,7 +2237,7 @@ $('recb').onclick=()=>{wake();if(!canRec)return noRec();if(rec)finish(true);else
 $('hrec').onclick=()=>{wake();if(!canRec)return noRec();if(rec){if(!rec.ending){pause();finish(true)}}else begin()};
 
 // a saved copy checks for a newer release when it opens, and moves to it once
-const VER='20261225-050600';
+const VER='20261225-052731';
 if(!framed&&location.hostname.endsWith('github.io'))fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[\w-]{4,24}$/.test(v)&&v!==VER&&mode==='title'&&!location.search.includes(v))location.replace('?v='+v)}).catch(()=>{});
 
 /* ---------- render ---------- */
